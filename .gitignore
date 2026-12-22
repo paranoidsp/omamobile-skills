@@ -1,0 +1,4 @@
+out/
+pkg/
+src/
+*.pkg.tar.*

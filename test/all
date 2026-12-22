@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Each skill has a SKILL.md with a matching name and a description, holds only
+# plain files, and installs to the right place.
+set -euo pipefail
+here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+fail() { echo "FAIL $*" >&2; exit 1; }
+count=0
+for dir in "$here"/skills/*/; do
+  name=$(basename "$dir"); md=$dir/SKILL.md
+  [[ $name =~ ^[a-z0-9-]+$ ]] || fail "$name: only a-z, 0-9 and -"
+  [[ -f $md ]] || fail "$name: no SKILL.md"
+  [[ $(sed -n 1p "$md") == --- ]] || fail "$name: no front matter"
+  front=$(sed -n '2,/^---$/p' "$md")
+  grep -qx "name: $name" <<<"$front" || fail "$name: name differs from its folder"
+  grep -q '^description: .' <<<"$front" || fail "$name: no description"
+  count=$((count + 1))
+done
+((count)) || fail "no skills"
+[[ -z $(find "$here/skills" ! -type f ! -type d) ]] || fail "links or special files in skills/"
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+"$here/install" "$tmp"
+diff -r "$here/skills" "$tmp/usr/share/omamobile/skills" || fail "installed files differ"
+[[ -z $(find "$tmp" -type f -perm /111) ]] || fail "an installed file is executable"
+if command -v shellcheck >/dev/null; then shellcheck "$here/install" "$here/test/all"; fi
+echo "PASS $count skill(s)"

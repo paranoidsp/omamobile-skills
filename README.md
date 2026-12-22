@@ -1,0 +1,13 @@
+# omamobile-skills
+
+The default agent skills on an Omamobile phone. The package puts them in `/usr/share/omamobile/skills`;
+`omamobile-skills-link` (from omamobile-settings) links them into Claude and the other agents at login. A skill of
+your own with the same name wins and is never overwritten.
+
+| Skill | What it does |
+|---|---|
+| `mobile-os-feedback` | Turns "feedback: ..." into an issue on GitHub, with the phone's details, after you've seen the text |
+
+**Add a skill:** one folder in `skills/` with a `SKILL.md` (`name` = folder name, `description`), a row here, a new
+number in `version`, then `test/all`. Text only: nothing here may run as root, so updates stay low risk. No private
+details in a skill.
