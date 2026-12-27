@@ -1,26 +1,126 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Each skill has a SKILL.md with a matching name and a description, holds only
-# plain files, and installs to the right place.
+# Validate every packaged skill:
+# - SKILL.md front matter has only name (matching folder) and non-empty description
+# - only plain files and directories, no executable files, install matches skills/
+# - relative markdown links resolve inside their skill directory
+# - no private hostnames, usernames, device IDs, or owner-specific strings
+# - if omamobile-skills-link is available, verify linking and user-override behavior
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fail() { echo "FAIL $*" >&2; exit 1; }
+
+expected=(mobile-os-feedback omamobile-phone omamobile-settings)
+for e in "${expected[@]}"; do
+  [[ -d "$here/skills/$e" ]] || fail "missing expected skill: $e"
+done
+
 count=0
 for dir in "$here"/skills/*/; do
   name=$(basename "$dir"); md=$dir/SKILL.md
   [[ $name =~ ^[a-z0-9-]+$ ]] || fail "$name: only a-z, 0-9 and -"
   [[ -f $md ]] || fail "$name: no SKILL.md"
   [[ $(sed -n 1p "$md") == --- ]] || fail "$name: no front matter"
-  front=$(sed -n '2,/^---$/p' "$md")
+  front=$(sed -n '2,/^---$/p' "$md" | sed '$d')
   grep -qx "name: $name" <<<"$front" || fail "$name: name differs from its folder"
   grep -q '^description: .' <<<"$front" || fail "$name: no description"
+  keys=$(awk -F: '/^[a-zA-Z0-9_-]+:/ {print $1}' <<<"$front" | sort | tr '\n' ' ')
+  [[ $keys == "description name " ]] || fail "$name: front matter must have only name and description (got: $keys)"
   count=$((count + 1))
 done
 ((count)) || fail "no skills"
+
 [[ -z $(find "$here/skills" ! -type f ! -type d) ]] || fail "links or special files in skills/"
+
+python3 - "$here/skills" <<'PY'
+import os, re, sys
+
+skills_dir = sys.argv[1]
+global_forbidden = [
+    (r"\bkarvi\b", "owner username"),
+    (r"\bdaresso\b", "private hostname"),
+    (r"\bgandalf\b", "internal agent name"),
+    (r"\bKV\b", "owner initials"),
+    (r"\bop7t?\b", "private device alias"),
+    (r"(?<!OnePlus )\b7T\b", "specific owner phone"),
+    (r"\bOP7\b", "specific lab phone"),
+    (r"\bhotdogb\b", "device codename"),
+    (r"\bguacamoleb\b", "device codename"),
+    (r"\blnreader\b", "private app repo"),
+    (r"\bomanovel\b", "private app"),
+    (r"\btailf5784\b", "private tailnet"),
+    (r"100\.93\.", "private tailnet IP"),
+    (r"172\.16\.4[23]\.", "private USB IP"),
+    (r"omamobile-user-karvi", "private config repo"),
+    (r"agent-line", "private agent script"),
+    (r"sleep-trial", "device-specific trial"),
+    (r"reading-mode", "device-specific script"),
+    (r"voice-on-demand", "device-specific script"),
+    (r"trip-card", "private doc"),
+]
+link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
+errors = []
+
+for root, _, files in os.walk(skills_dir):
+    for fn in sorted(files):
+        path = os.path.join(root, fn)
+        rel = os.path.relpath(path, skills_dir)
+        skill = rel.split(os.sep, 1)[0]
+        text = open(path, encoding="utf-8").read()
+        for pat, why in global_forbidden:
+            if re.search(pat, text, re.IGNORECASE if pat not in (r"\bKV\b", r"\b7T\b", r"\bOP7\b") else 0):
+                errors.append(f"{rel}: forbidden {why} ({pat})")
+        if skill != "mobile-os-feedback":
+            for pat, why in [
+                (r"paranoidsp/mobile-os", "private repo name"),
+                (r"mobile-os-userspace", "private skill name"),
+            ]:
+                if re.search(pat, text, re.IGNORECASE):
+                    errors.append(f"{rel}: forbidden {why} ({pat})")
+        if fn.endswith(".md"):
+            for target in link_re.findall(text):
+                if target.startswith(("http://", "https://", "mailto:")):
+                    continue
+                resolved = os.path.normpath(os.path.join(root, target))
+                skill_root = os.path.join(skills_dir, skill)
+                if not resolved.startswith(skill_root + os.sep) or not os.path.exists(resolved):
+                    errors.append(f"{rel}: broken or escaping link -> {target}")
+
+if errors:
+    for e in errors:
+        print(f"FAIL {e}", file=sys.stderr)
+    sys.exit(1)
+PY
+
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-"$here/install" "$tmp"
-diff -r "$here/skills" "$tmp/usr/share/omamobile/skills" || fail "installed files differ"
-[[ -z $(find "$tmp" -type f -perm /111) ]] || fail "an installed file is executable"
+"$here/install" "$tmp/pkg"
+diff -r "$here/skills" "$tmp/pkg/usr/share/omamobile/skills" || fail "installed files differ"
+[[ -z $(find "$tmp/pkg" -type f -perm /111) ]] || fail "an installed file is executable"
+
+linker=${OMAMOBILE_SKILLS_LINK:-$(command -v omamobile-skills-link || true)}
+if [[ -n $linker && -x $linker ]]; then
+  thome="$tmp/home"
+  mkdir -p "$thome/.agents/skills/omamobile-phone" "$thome/.claude/skills" "$thome/.codex/skills"
+  echo "user owned" > "$thome/.agents/skills/omamobile-phone/SKILL.md"
+  ln -s "$thome/.agents/skills/omamobile-phone" "$thome/.claude/skills/omamobile-phone"
+  mkdir -p "$thome/.codex/skills/custom-override"
+  HOME="$thome" OMAMOBILE_SKILLS_DIR="$tmp/pkg/usr/share/omamobile/skills" "$linker"
+  # User's own dir and external symlink must win and never be overwritten
+  [[ ! -L "$thome/.agents/skills/omamobile-phone" ]] || fail "linker overwrote user skill dir"
+  [[ "$(cat "$thome/.agents/skills/omamobile-phone/SKILL.md")" == "user owned" ]] || fail "linker modified user skill content"
+  [[ "$(readlink "$thome/.claude/skills/omamobile-phone")" == "$thome/.agents/skills/omamobile-phone" ]] || fail "linker overwrote user external symlink"
+  # Other skills must be linked
+  for s in mobile-os-feedback omamobile-settings; do
+    for d in .agents .claude .codex; do
+      [[ -L "$thome/$d/skills/$s" ]] || fail "missing link $d/skills/$s"
+      [[ "$(readlink "$thome/$d/skills/$s")" == "$tmp/pkg/usr/share/omamobile/skills/$s" ]] || fail "wrong link target for $d/skills/$s"
+    done
+  done
+  [[ -L "$thome/.codex/skills/omamobile-phone" ]] || fail "missing link .codex/skills/omamobile-phone"
+  echo "PASS linker override check ($linker)"
+else
+  echo "SKIP linker override check (omamobile-skills-link not installed)"
+fi
+
 if command -v shellcheck >/dev/null; then shellcheck "$here/install" "$here/test/all"; fi
 echo "PASS $count skill(s)"

@@ -7,7 +7,12 @@ your own with the same name wins and is never overwritten.
 | Skill | What it does |
 |---|---|
 | `mobile-os-feedback` | Turns "feedback: ..." into an issue on GitHub, with the phone's details, after you've seen the text |
+| `omamobile-settings` | Reads and changes phone settings through `omamobile-set` (journaled, undoable, with rollback) |
+| `omamobile-phone` | Portable read-only diagnostics and safe troubleshooting for shell, keyboard, lock, sound, battery, camera, network and updates |
+
+`omamobile-settings` moved out of the `omamobile-settings` package (0.2.0-69) so all default skills ship from this
+low-risk text-only package.
 
 **Add a skill:** one folder in `skills/` with a `SKILL.md` (`name` = folder name, `description`), a row here, a new
-number in `version`, then `test/all`. Text only: nothing here may run as root, so updates stay low risk. No private
-details in a skill.
+number in `version`, an entry in `CHANGELOG.md`, then `test/all`. Text only: nothing here may run as root, so updates
+stay low risk. No private details in a skill.
