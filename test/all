@@ -36,28 +36,29 @@ python3 - "$here/skills" <<'PY'
 import os, re, sys
 
 skills_dir = sys.argv[1]
+# What can be told by its shape. Names of people, hosts, private repositories and scripts are not written down here:
+# that would publish them. They are read from the list OMAMOBILE_PRIVATE_WORDS names, kept outside this repository.
 global_forbidden = [
-    (r"\bkarvi\b", "owner username"),
-    (r"\bdaresso\b", "private hostname"),
-    (r"\bgandalf\b", "internal agent name"),
-    (r"\bKV\b", "owner initials"),
-    (r"\bop7t?\b", "private device alias"),
-    (r"(?<!OnePlus )\b7T\b", "specific owner phone"),
-    (r"\bOP7\b", "specific lab phone"),
-    (r"\bhotdogb\b", "device codename"),
-    (r"\bguacamoleb\b", "device codename"),
-    (r"\blnreader\b", "private app repo"),
-    (r"\bomanovel\b", "private app"),
-    (r"\btailf5784\b", "private tailnet"),
-    (r"100\.93\.", "private tailnet IP"),
-    (r"172\.16\.4[23]\.", "private USB IP"),
-    (r"omamobile-user-karvi", "private config repo"),
-    (r"agent-line", "private agent script"),
-    (r"sleep-trial", "device-specific trial"),
-    (r"reading-mode", "device-specific script"),
-    (r"voice-on-demand", "device-specific script"),
-    (r"trip-card", "private doc"),
+    (r"(?i)\b[a-z0-9-]+\.ts\.net\b", "a tailnet name"),
+    (r"(?i)\btail[0-9a-f]{4,}\b", "a tailnet name"),
+    (r"\b100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.\d{1,3}\.\d{1,3}\b", "a tailnet address"),
+    (r"\b172\.(1[6-9]|2[0-9]|3[01])\.\d{1,3}\.\d{1,3}\b", "a private (USB) address"),
+    (r"(?i)\bop7t?\b", "a short device alias: write the full name"),
+    (r"\bOP7\b", "a short device alias: write the full name"),
+    (r"(?<!OnePlus )\b7T\b", "a short device name: write OnePlus 7T"),
+    (r"(?i)\bhotdogb\b", "a device codename"),
+    (r"(?i)\bguacamoleb\b", "a device codename"),
 ]
+non_feedback = []
+words = os.environ.get("OMAMOBILE_PRIVATE_WORDS", "")
+if words:
+    with open(words, encoding="utf-8") as f:
+        rows = [line.rstrip("\n").split("\t") for line in f if not line.startswith("#")]
+    global_forbidden += [(r[1], r[2]) for r in rows if len(r) > 2 and r[0] == "skills"]
+    non_feedback = [(r[1], r[2]) for r in rows if len(r) > 2 and r[0] == "skills-private"]
+else:
+    print("NOTE leak check: OMAMOBILE_PRIVATE_WORDS is not set, only the generic patterns ran", file=sys.stderr)
+
 link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
 errors = []
 
@@ -67,16 +68,9 @@ for root, _, files in os.walk(skills_dir):
         rel = os.path.relpath(path, skills_dir)
         skill = rel.split(os.sep, 1)[0]
         text = open(path, encoding="utf-8").read()
-        for pat, why in global_forbidden:
-            if re.search(pat, text, re.IGNORECASE if pat not in (r"\bKV\b", r"\b7T\b", r"\bOP7\b") else 0):
-                errors.append(f"{rel}: forbidden {why} ({pat})")
-        if skill != "mobile-os-feedback":
-            for pat, why in [
-                (r"paranoidsp/mobile-os", "private repo name"),
-                (r"mobile-os-userspace", "private skill name"),
-            ]:
-                if re.search(pat, text, re.IGNORECASE):
-                    errors.append(f"{rel}: forbidden {why} ({pat})")
+        for pat, why in global_forbidden + (non_feedback if skill != "mobile-os-feedback" else []):
+            if re.search(pat, text):
+                errors.append(f"{rel}: forbidden {why}")   # not the pattern: a CI log is public
         if fn.endswith(".md"):
             for target in link_re.findall(text):
                 if target.startswith(("http://", "https://", "mailto:")):
