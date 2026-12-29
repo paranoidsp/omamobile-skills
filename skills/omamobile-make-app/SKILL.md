@@ -18,7 +18,7 @@ omamobile is Omarchy on a phone: Arch Linux ARM (aarch64), Hyprland on Wayland, 
    Work as an ordinary user, because `makepkg` refuses root. Another distribution may do for writing, if its Qt is 6.8 or newer; the package check still needs Arch.
 3. Pick a short lowercase name (`tally`). It is the program, the package, the icon, the `.desktop` file and the window's app id, all the same. Check that Arch has no package of that name (`pacman -Si <name>`).
 4. In a new, empty folder run `python3 <this skill>/scaffold.py <name> "<Display Name>"`. It writes a small working app and runs its tests. Change it one piece at a time and keep `bin/test` passing.
-5. Read `phone.md` (beside this file) before you design a screen. It has the sizes, the gestures and what the phone does differently.
+5. Read `phone.md` (beside this file) before you design a screen. It has the sizes, the gestures and what the phone does differently, and how to do: work that goes on with the window closed or the screen off, the microphone, notification buttons, made-up content, optional programs, sharing, an app that is one long list.
 
 ## Commands in the new project
 
@@ -45,18 +45,19 @@ omamobile is Omarchy on a phone: Arch Linux ARM (aarch64), Hyprland on Wayland, 
 - **No processor-specific code:** no SSE or AVX without a plain version, no `-march=native`, no assumption that `char` is signed (on arm it isn't).
 - **No root, no `sudo`, no setuid,** no system service, no install script in the package, no changes to the user's Omarchy or Hyprland settings. If the job can't be done without one, write what you need in `HANDOVER.md` and stop there.
 - **Private by default:** no telemetry, no accounts, no Google services, no self-update. List every network address the app talks to. Never put a key, password, token or personal data in the repository, a test, a screenshot or a log.
-- **Kind to the battery:** no polling, no animation that runs forever, nothing left running after the window closes.
+- **Kind to the battery:** no polling, no animation that runs forever, nothing left running after the window closes, unless that work is the app's job (`phone.md`).
+- **Sound is played with `pw-play --media-role Music`,** never with Qt Multimedia, which goes past the media volume and can be far too loud.
 - **A licence** that lets others ship it, and the attribution of everything you copied.
 
 ## Check
 
 After each change: `bin/test`. After each change to a screen: `bin/look`, then **open the pictures and look at them**. Tests can't see an ugly or cut-off layout. Look at the smallest one (`450x900`), the ones with the keyboard up (`-keyboard`), landscape, and light as well as dark; then every page and dialog with `--tap`.
 
-The starter's tests hold every screen to the phone's rules: nothing wider than the window, every button at least 56 × 56, the main button still visible with the keyboard up, Back works, no QML warning. A Material control with a shadow (`Button`, `Dialog`, `Pane`) loses its background in `bin/look`: use `TapButton.qml`, or give it a plain `Rectangle` as background. If a page doesn't load, `/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml` says why. **Add each new page to the list `pages` in the test.** Never loosen a test to get it to pass.
+The starter's tests hold every screen to the phone's rules: nothing wider than the window, every button at least 56 × 56, the main button still visible with the keyboard up, Back works, no QML warning. A Material control with a shadow (`Button`, `Dialog`, `Pane`) loses its background in `bin/look`: use `TapButton.qml`, or give it a plain `Rectangle` as background; a modal `Dialog` also needs a dark `Overlay.modal`, as the starter's has. If a page doesn't load, `/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml` says why. **Add each new page to the list `pages` in the test.** Never loosen a test to get it to pass.
 
 ## Hand over
 
-1. Write `README.md` (what it does, one screenshot with made-up content) and fill in `HANDOVER.md`: every line, and plainly what you couldn't check.
+1. Write `README.md` (what it does, one screenshot with made-up content, from `demo()` in `bin/look`) and fill in `HANDOVER.md`: every line, and plainly what you couldn't check.
 2. Set the version in `CMakeLists.txt` and `packaging/PKGBUILD` (a test compares them) and `depends` to what the program needs when it runs. `bin/package` prints the libraries it links to.
 3. Commit, then `bin/test` and `bin/package` from a clean checkout. Both must pass.
 4. Tag `v<version>` and push the branch and the tag. If you have no place to push to, leave the repository as it is and say where it is.

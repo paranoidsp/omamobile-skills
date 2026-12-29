@@ -2,6 +2,10 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.4
+
+- The app-building skill is corrected after its first real app: sound that obeys the media volume, pictures that don't hang on background work, dark dialogs, packaging before a repository is published, and new notes on background work, the microphone, notification buttons, sharing and long lists.
+
 ## 0.3.3
 
 - New skill `omamobile-make-app`: an agent on any computer, without a phone, can build, test and package an app for Omamobile and hand over a Git repository.

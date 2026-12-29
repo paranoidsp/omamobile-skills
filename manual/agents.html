@@ -75,7 +75,7 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <li>You need Arch Linux, or its container: <code>docker run -it -v "$PWD":/app -w /app archlinux</code>. Install <code>pacman -Syu --needed base-devel git cmake python qt6-base qt6-declarative qt6-svg qt6-wayland ttf-liberation</code>. Work as an ordinary user, because <code>makepkg</code> refuses root. Another distribution may do for writing, if its Qt is 6.8 or newer; the package check still needs Arch.</li>
 <li>Pick a short lowercase name (<code>tally</code>). It is the program, the package, the icon, the <code>.desktop</code> file and the window's app id, all the same. Check that Arch has no package of that name (<code>pacman -Si &lt;name&gt;</code>).</li>
 <li>In a new, empty folder run <code>python3 &lt;this skill&gt;/scaffold.py &lt;name&gt; "&lt;Display Name&gt;"</code>. It writes a small working app and runs its tests. Change it one piece at a time and keep <code>bin/test</code> passing.</li>
-<li>Read <code>phone.md</code> (beside this file) before you design a screen. It has the sizes, the gestures and what the phone does differently.</li>
+<li>Read <code>phone.md</code> (beside this file) before you design a screen. It has the sizes, the gestures and what the phone does differently, and how to do: work that goes on with the window closed or the screen off, the microphone, notification buttons, made-up content, optional programs, sharing, an app that is one long list.</li>
 </ol>
 <h3>Commands in the new project</h3>
 <table>
@@ -101,15 +101,16 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <li><strong>No processor-specific code:</strong> no SSE or AVX without a plain version, no <code>-march=native</code>, no assumption that <code>char</code> is signed (on arm it isn't).</li>
 <li><strong>No root, no <code>sudo</code>, no setuid,</strong> no system service, no install script in the package, no changes to the user's Omarchy or Hyprland settings. If the job can't be done without one, write what you need in <code>HANDOVER.md</code> and stop there.</li>
 <li><strong>Private by default:</strong> no telemetry, no accounts, no Google services, no self-update. List every network address the app talks to. Never put a key, password, token or personal data in the repository, a test, a screenshot or a log.</li>
-<li><strong>Kind to the battery:</strong> no polling, no animation that runs forever, nothing left running after the window closes.</li>
+<li><strong>Kind to the battery:</strong> no polling, no animation that runs forever, nothing left running after the window closes, unless that work is the app's job (<code>phone.md</code>).</li>
+<li><strong>Sound is played with <code>pw-play --media-role Music</code>,</strong> never with Qt Multimedia, which goes past the media volume and can be far too loud.</li>
 <li><strong>A licence</strong> that lets others ship it, and the attribution of everything you copied.</li>
 </ul>
 <h3>Check</h3>
 <p>After each change: <code>bin/test</code>. After each change to a screen: <code>bin/look</code>, then <strong>open the pictures and look at them</strong>. Tests can't see an ugly or cut-off layout. Look at the smallest one (<code>450x900</code>), the ones with the keyboard up (<code>-keyboard</code>), landscape, and light as well as dark; then every page and dialog with <code>--tap</code>.</p>
-<p>The starter's tests hold every screen to the phone's rules: nothing wider than the window, every button at least 56 × 56, the main button still visible with the keyboard up, Back works, no QML warning. A Material control with a shadow (<code>Button</code>, <code>Dialog</code>, <code>Pane</code>) loses its background in <code>bin/look</code>: use <code>TapButton.qml</code>, or give it a plain <code>Rectangle</code> as background. If a page doesn't load, <code>/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml</code> says why. <strong>Add each new page to the list <code>pages</code> in the test.</strong> Never loosen a test to get it to pass.</p>
+<p>The starter's tests hold every screen to the phone's rules: nothing wider than the window, every button at least 56 × 56, the main button still visible with the keyboard up, Back works, no QML warning. A Material control with a shadow (<code>Button</code>, <code>Dialog</code>, <code>Pane</code>) loses its background in <code>bin/look</code>: use <code>TapButton.qml</code>, or give it a plain <code>Rectangle</code> as background; a modal <code>Dialog</code> also needs a dark <code>Overlay.modal</code>, as the starter's has. If a page doesn't load, <code>/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml</code> says why. <strong>Add each new page to the list <code>pages</code> in the test.</strong> Never loosen a test to get it to pass.</p>
 <h3>Hand over</h3>
 <ol>
-<li>Write <code>README.md</code> (what it does, one screenshot with made-up content) and fill in <code>HANDOVER.md</code>: every line, and plainly what you couldn't check.</li>
+<li>Write <code>README.md</code> (what it does, one screenshot with made-up content, from <code>demo()</code> in <code>bin/look</code>) and fill in <code>HANDOVER.md</code>: every line, and plainly what you couldn't check.</li>
 <li>Set the version in <code>CMakeLists.txt</code> and <code>packaging/PKGBUILD</code> (a test compares them) and <code>depends</code> to what the program needs when it runs. <code>bin/package</code> prints the libraries it links to.</li>
 <li>Commit, then <code>bin/test</code> and <code>bin/package</code> from a clean checkout. Both must pass.</li>
 <li>Tag <code>v&lt;version&gt;</code> and push the branch and the tag. If you have no place to push to, leave the repository as it is and say where it is.</li>
@@ -117,18 +118,19 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 </ol>
 <p>For a change after that: fix it with a test, raise the version, new tag. Never move a tag that was handed over.</p>
 <h2 id="phone">The phone, for someone who doesn't have one</h2>
-<p>Sizes are logical pixels, the ones QML uses. Measured on a OnePlus 7 on 2026-12-29 unless marked "worked out".</p>
+<p>Sizes are logical pixels, the ones QML uses. Measured on a OnePlus 7 on 2026-12-29 and 30 unless marked "worked out".</p>
 <h3>Room for the app</h3>
 <table>
 <tr><th></th><th>OnePlus 7</th><th>OnePlus 7T</th></tr>
 <tr><td>Panel, scale</td><td>1080 × 2340, 2.25</td><td>1080 × 2400, 2.4</td></tr>
 <tr><td>Whole screen</td><td>480 × 1040</td><td>450 × 1000</td></tr>
-<tr><td><strong>Your window</strong></td><td><strong>480 × 940</strong> (worked out)</td><td><strong>450 × 900</strong> (worked out)</td></tr>
+<tr><td><strong>Your window</strong></td><td><strong>480 × 940</strong></td><td><strong>450 × 900</strong> (worked out)</td></tr>
 <tr><td><strong>With the keyboard up</strong></td><td><strong>480 × 581</strong></td><td>about 450 × 540 (worked out)</td></tr>
 <tr><td>Landscape</td><td>about 1040 × 380 (worked out)</td><td>about 1000 × 350 (worked out)</td></tr>
 </table>
 <ul>
 <li>The status bar takes 44 at the top, the Home strip 56 at the bottom, the keyboard 359. The system keeps these free: <strong>you never add room for them</strong>, and nothing of yours is covered.</li>
+<li>The OnePlus 7's 480 × 940 for the app window was measured on a phone.</li>
 <li>The window is always maximised. You can't choose its size, place it or open a second one beside it. Set no minimum size above 320 × 300, or part of the window falls off the screen.</li>
 <li>When the keyboard comes, <strong>the window gets shorter</strong>. Content must scroll, and the field being typed in must stay in view. The person can choose taller keys, so less than 581 can be left.</li>
 <li>Phones differ in size and scale. Use layouts, not fixed positions.</li>
@@ -140,6 +142,8 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <li><strong>The outer 14 on the left and right belong to the system's Back gesture.</strong> No button or slider may need them, and no sideways swipe may start there. Keep content 16 from the sides.</li>
 <li>A swipe up from the bottom goes Home; a pull from the top opens quick settings.</li>
 <li>The most used action goes in the lower half, where the thumb is. Dangerous ones don't sit beside it.</li>
+<li>On a Material <code>ItemDelegate</code>, <code>padding: 0</code> changes nothing: set <code>leftPadding</code>, <code>rightPadding</code>, <code>topPadding</code> and <code>bottomPadding</code>.</li>
+<li>Don't name a QML file like a control (<code>RoundButton.qml</code>): the control wins, with an unclear message.</li>
 <li>Text 16 or larger, small notes 14, with a contrast of 4.5:1. A <code>ListView</code> for anything that can grow; it scrolls in one direction.</li>
 <li>Show within 0.1 s that a tap arrived. Anything over a second shows what it is doing, and can be stopped.</li>
 </ul>
@@ -160,7 +164,7 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 </ul>
 <h3>Sleep, battery, speed</h3>
 <ul>
-<li>With the screen off the phone sleeps and <strong>your program stands still</strong>; timers don't fire. After waking, compare clock times instead of counting ticks. An app that must wake the phone (an alarm) needs help from the system: write it in <code>HANDOVER.md</code>.</li>
+<li>With the screen off the phone sleeps and <strong>your program stands still</strong> (unless it holds off sleep, see below); timers don't fire. After waking, compare clock times instead of counting ticks. An app that must wake the phone (an alarm) needs help from the system: write it in <code>HANDOVER.md</code>.</li>
 <li>Pause work when <code>Qt.application.state !== Qt.ApplicationActive</code>. Playing sound is the exception.</li>
 <li>The processor is from 2019 and shares its memory with everything else. Aim for a window within a second and under 200 MB. Load pictures at the size shown (<code>sourceSize</code>), lists piece by piece. No blur or large shadows.</li>
 <li>The network comes and goes and may cost money. Work offline as far as you can, use a timeout, keep what was loaded, try again when asked.</li>
@@ -171,11 +175,30 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <tr><td>Choose or save a file</td><td>the desktop portal (<code>org.freedesktop.portal.FileChooser</code>) over D-Bus; never <code>QFileDialog</code></td></tr>
 <tr><td>Open a link or a file elsewhere</td><td><code>Qt.openUrlExternally(url)</code></td></tr>
 <tr><td>Notification</td><td><code>org.freedesktop.Notifications</code> over D-Bus; only for what the person asked for</td></tr>
-<tr><td>Sound</td><td>Qt Multimedia (<code>qt6-multimedia</code>), through PipeWire; the volume keys then work</td></tr>
+<tr><td>Play sound</td><td><code>pw-play --media-role Music</code> with <code>QProcess</code> (<code>pipewire-audio</code>); other formats: <code>ffmpeg -i &lt;file&gt; -ar 48000 -ac 1 -f s16le -</code> piped into <code>pw-play --raw --rate 48000 --channels 1 --format s16 --media-role Music -</code>. <strong>Not Qt Multimedia:</strong> it goes past the media volume and can be far too loud</td></tr>
 <tr><td>Video work</td><td><code>ffmpeg</code> with <code>QProcess</code></td></tr>
 <tr><td>Secrets</td><td>the Secret Service (<code>libsecret</code>), never a plain file</td></tr>
 </table>
-<p><strong>Not to be assumed:</strong> camera, microphone, location, calls, texts, contacts, Bluetooth, fingerprint, vibration, tilt. Each needs a trial on a phone. Put it behind a small C++ interface with a stand-in for the tests, handle "not there", and list it in <code>HANDOVER.md</code>.</p>
+<p><strong>Not to be assumed:</strong> camera, location, calls, texts, contacts, Bluetooth, fingerprint, vibration, tilt. Each needs a trial on a phone. Put it behind a small C++ interface with a stand-in for the tests, handle "not there", and list it in <code>HANDOVER.md</code>.</p>
+<h3>Work that goes on with the window closed or the screen off</h3>
+<p>Only when that is the app's job (a recording, a long conversion), only after the person started it, and say so in <code>HANDOVER.md</code>. No root is needed.</p>
+<ul>
+<li>Run the work as the same program without a window (<code>&lt;name&gt; --work</code>), started as a unit of the user's: <code>systemd-run --user --collect --unit=&lt;name&gt;-work -- &lt;path&gt; --work</code>. It then lives on when the window closes. Where there is no <code>systemd-run</code> (tests, containers), <code>QProcess::startDetached</code>, with its output set to the null device so that nothing waits for it.</li>
+<li>To keep the phone awake meanwhile, that process calls <code>Inhibit("sleep", "&lt;Name&gt;", "&lt;what&gt;", "block")</code> on <code>org.freedesktop.login1.Manager</code> (system bus) and keeps the returned file descriptor until the work is done.</li>
+<li>Show a notification while it runs, with a Stop button. On <code>SIGTERM</code> finish the file properly. The window asks the worker for its state through a <code>QLocalServer</code> socket.</li>
+</ul>
+<h3>Microphone</h3>
+<p>Tried on a OnePlus 7: <code>pw-record --raw --rate 48000 --channels 1 --format s16 -</code> with <code>QProcess</code>. The system shows its own microphone sign. Record only while the person asked for it and can see that it happens. Let an environment variable name a command that stands in for the microphone, for tests and <code>bin/look</code>.</p>
+<h3>Notifications with buttons</h3>
+<p><code>Notify</code> takes actions as <code>[id, label, id, label]</code>; a press arrives as the <code>ActionInvoked</code> signal, so a process of yours must still be running. Hints: <code>desktop-entry</code> (<code>&lt;name&gt;</code>); <code>omarchy-exec-argv</code>, what a tap on the card runs, a JSON array as a string (<code>["omarchy-launch-or-focus","&lt;name&gt;"]</code>); <code>omarchy-sticky</code> keeps it on the screen; <code>suppress-sound</code>. A card you withdraw may stay on the screen: replace it (same id) with a <code>transient</code> one that expires after 1.5 s.</p>
+<h3>Made-up content</h3>
+<p>A list app with no data shows an empty page. Fill <code>demo()</code> in <code>bin/look</code> with invented files, and give the tests a temporary home too (<code>qputenv("HOME", ...)</code> in <code>initTestCase</code>), so neither touches yours. Screenshots in the repository show only made-up content.</p>
+<h3>A program Arch doesn't have</h3>
+<p>Never in <code>depends</code>. Name it in <code>optdepends</code>, look for it when needed (<code>QStandardPaths::findExecutable</code>), say on the screen what is missing and what still works, let an environment variable point to a stand-in for tests, and name it and its origin in <code>HANDOVER.md</code>.</p>
+<h3>Sharing</h3>
+<p>The phone has no share sheet. Offer: copy the text; copy the file (the clipboard with its URL, to paste into a chat); open its folder (<code>Qt.openUrlExternally</code>).</p>
+<h3>An app that is one long list</h3>
+<p><code>AppPage { scrolls: false }</code> and in it a <code>ListView</code> with <code>Layout.fillWidth</code>, <code>Layout.fillHeight</code> and <code>clip: true</code>. The main button stays below. In landscape about 200 is left for the list, so keep what stands above it small.</p>
 <h3>What is installed (December 2026)</h3>
 <p>Rolling release: Qt 6.12, GTK 4.24, libadwaita 1.10, Python 3.14, SQLite 3.55, FFmpeg 9.1, glibc 2.43. Fonts: Noto (with CJK and emoji), Liberation, JetBrains Mono Nerd. Don't bring your own fonts.</p>
 <h2 id="omamobile-phone">Troubleshooting an Omamobile phone</h2>

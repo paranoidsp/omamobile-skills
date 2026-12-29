@@ -89,6 +89,7 @@ Draws the app at the phones' sizes with no display. It gives the app a home fold
 import argparse
 import os
 import pathlib
+import signal
 import subprocess
 import sys
 import tempfile
@@ -100,6 +101,26 @@ THEMES = {
     "dark": ("dark", "#7aa2f7", "#1a1b26", "#a9b1d6", "#292e42"),
     "light": ("light", "#1e66f5", "#eff1f5", "#4c4f69", "#ccd0da"),
 }
+
+
+def demo(home):
+    """Made-up content for the pictures: write here the files the app reads, under `home`, so
+    that a list shows rows and buttons that need data can be pressed. Never anyone's real data."""
+    data = home / ".local/share/<name>"  # QStandardPaths::AppDataLocation
+    data.mkdir(parents=True)
+    (data / "state.json").write_text('{"count": 3}')
+
+
+def stop_what_is_left(home):
+    """Ends what the app started and left running: every process with this HOME."""
+    mark = f"HOME={home}".encode()
+    for process in pathlib.Path("/proc").glob("[0-9]*"):
+        try:
+            if mark in (process / "environ").read_bytes().split(b"\0"):
+                os.kill(int(process.name), signal.SIGKILL)
+        except OSError:
+            pass  # gone, or somebody else's
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--tap", default="", help="objectNames of buttons to press first, separated by commas")
@@ -114,7 +135,8 @@ for size in [args.size] if args.size else SIZES:
     for theme, (mode, accent, background, foreground, selection) in THEMES.items():
         name = "-".join(filter(None, [size, theme, args.tap.replace(",", "-")])) + ".png"
         (out / name).unlink(missing_ok=True)
-        with tempfile.TemporaryDirectory() as home:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home:
+            demo(pathlib.Path(home))
             colors = pathlib.Path(home, ".local/state/omarchy/current/theme/colors.toml")
             colors.parent.mkdir(parents=True)
             colors.write_text(f'mode = "{mode}"\naccent = "{accent}"\nbackground = "{background}"\n'
@@ -122,12 +144,20 @@ for size in [args.size] if args.size else SIZES:
             env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "HYPRLAND_", "WAYLAND_", "QT_"))}
             env |= {"HOME": home, "XDG_RUNTIME_DIR": home, "QT_QPA_PLATFORM": "offscreen", "QT_QUICK_BACKEND": "software",
                     "QT_FORCE_STDERR_LOGGING": "1", "QT_SCALE_FACTOR": "2", "OMARCHY_LOOK_SCREENSHOT": str(out / name),
-                    "OMARCHY_LOOK_SIZE": size.split("-")[0], "LOOK_TAP": args.tap}
-            try:
-                run = subprocess.run([ROOT / "build/<name>"], env=env, capture_output=True, text=True, timeout=60)
-                log = run.stderr.strip()
-            except subprocess.TimeoutExpired:
-                log = "the app didn't finish within 60 s"
+                    "OMARCHY_LOOK_SIZE": size.split("-")[0], "LOOK_TAP": args.tap,
+                    # The computer's own notifications and services are left alone.
+                    "DBUS_SESSION_BUS_ADDRESS": "disabled:", "DBUS_SYSTEM_BUS_ADDRESS": "disabled:"}
+            # The app's messages go to a file, not a pipe: a process it leaves behind would hold
+            # a pipe open and this would wait for it, a minute for every picture.
+            with open(pathlib.Path(home, "errors.log"), "w+", errors="replace") as errors:
+                try:
+                    subprocess.run([ROOT / "build/<name>"], env=env, stdout=errors, stderr=errors, timeout=60)
+                    late = ""
+                except subprocess.TimeoutExpired:
+                    late = "the app didn't finish within 60 s"
+                stop_what_is_left(home)
+                errors.seek(0)
+                log = "\n".join(filter(None, [late, errors.read().strip()]))
         if not (out / name).exists():
             failed = True
             print(f"FAILED {name}")
@@ -1055,6 +1085,8 @@ AppPage {
         title: qsTr("Start again from zero?")
         Material.roundedScale: theme.radius
         Material.elevation: 0
+        // Darker behind it in every theme: Material's own veil turns a dark page light grey.
+        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.6) }
         background: Rectangle {
             color: theme.background
             border.color: theme.colors.selection ?? theme.foreground
@@ -1102,6 +1134,9 @@ Page {
     default property alias content: column.data
     property alias headerAction: actionHolder.contentItem
     property alias mainAction: bottomHolder.contentItem
+    // false: the content is as high as the page and doesn't scroll, for a page that is one
+    // long list. Give the ListView Layout.fillWidth, Layout.fillHeight and clip: true.
+    property bool scrolls: true
 
     background: Rectangle { color: theme.background }
 
@@ -1135,9 +1170,11 @@ Page {
     }
 
     Flickable {
+        id: flick
         anchors.fill: parent
         clip: true
-        contentHeight: column.implicitHeight + 32
+        interactive: page.scrolls
+        contentHeight: page.scrolls ? column.implicitHeight + 32 : height
         boundsBehavior: Flickable.StopAtBounds
 
         ColumnLayout {
@@ -1145,6 +1182,7 @@ Page {
             x: 16
             y: 16
             width: parent.width - 32
+            height: page.scrolls ? implicitHeight : flick.height - 32
             spacing: 16
         }
     }
@@ -1522,7 +1560,8 @@ private:
                 *found << QString("%1 is %2 x %3, too small for a finger (56 x 56)").arg(name).arg(at.width()).arg(at.height());
             if ((button || input) && (at.left() < 13.5 || at.right() > window->width() - 13.5))
                 *found << name + " lies under the Back gesture (14 at each side)";
-            check(child, scrolls || child->inherits("QQuickFlickable"), found);
+            // A page told not to scroll (AppPage.scrolls) hides what hangs below it.
+            check(child, scrolls || (child->inherits("QQuickFlickable") && child->property("interactive").toBool()), found);
         }
     }
 };
@@ -1556,15 +1595,23 @@ private slots:
     }
 
     void mainButtonIsDrawn() {
-        // Its middle row starts with the accent, not with the page behind it.
+        // Most of its area differs from the page behind it, whatever its colour and shape.
+        // A button that lost its background draws only its words.
         App app;
         QVERIFY(app.start(QSize(480, 940)));
         QTest::qWait(300);
         auto *button = item(app.window->contentItem(), "mainButton");
         QVERIFY(button);
         const QImage picture = app.window->grabWindow();
-        const QPointF at = button->mapToScene(QPointF(24, button->height() / 2)) * picture.devicePixelRatio();
-        QCOMPARE(picture.pixelColor(at.toPoint()), app.theme.accent());
+        const qreal ratio = picture.devicePixelRatio();
+        const QRectF at = button->mapRectToScene(QRectF(0, 0, button->width(), button->height()));
+        const QRect area = QRectF(at.topLeft() * ratio, at.size() * ratio).toRect().intersected(picture.rect());
+        QVERIFY(!area.isEmpty());
+        int filled = 0;
+        for (int y = area.top(); y <= area.bottom(); ++y)
+            for (int x = area.left(); x <= area.right(); ++x)
+                filled += picture.pixelColor(x, y) != app.theme.background();
+        QVERIFY2(filled > area.width() * area.height() / 2, "the main button has no background: see bin/look");
     }
 
     void versionIsTheSameEverywhere() {
@@ -1872,7 +1919,7 @@ The MIT license, with the user's name and the year, keeping the attribution abov
 
 ## `packaging/PKGBUILD`
 
-The one list of what the app needs. The maintainers build it for aarch64 from the tag and fill in the checksum, so `SKIP` stays here. `depends` is what runs, `checkdepends` what only the tests need.
+The one list of what the app needs. The maintainers build it for aarch64 from the tag and fill in the checksum, so `SKIP` stays here. Put the repository's address in `url` only once anyone can download the tag from it; a private or unpublished one keeps `OWNER`. `depends` is what runs, `checkdepends` what only the tests need.
 
 ```bash
 pkgname=<name>
@@ -1886,7 +1933,11 @@ options=('!debug')
 depends=('gcc-libs' 'glibc' 'hicolor-icon-theme' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland')
 makedepends=('cmake')
 checkdepends=('ttf-liberation')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# The tarball of the tag. While url still says OWNER (not published) it is a plain file name,
+# made from the repository: bin/package does that itself, and whoever builds elsewhere runs
+#   git archive --prefix=$pkgname-$pkgver/ -o <folder of this PKGBUILD>/$pkgname-$pkgver.tar.gz v$pkgver
+source=("$pkgname-$pkgver.tar.gz")
+[[ $url == */OWNER/* ]] || source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 build() {
@@ -1920,6 +1971,7 @@ Fill in every line. "None" is an answer; an empty line isn't.
 - **Network addresses it talks to, and when:**
 - **Files it writes, and where:**
 - **Runs or wakes up while closed or with the screen off:** no
+- **Optional programs, and where they come from:** none
 - **Hardware or system help it needs (camera, microphone, location, alarms, ...):**
 - **Tests:** `bin/test` and `bin/package`: result, date, on which system
 - **Not run on a phone.** Try there first:
