@@ -9,6 +9,6 @@ find . -type f -print0 | while IFS= read -r -d '' f; do
   install -Dm644 "$f" "$dest/usr/share/omamobile/skills/${f#./}"
 done
 install -Dm644 "$here/LICENSE" "$dest/usr/share/licenses/omamobile-skills/LICENSE"
-# The owner's manual: the page and its entry in the app list.
-install -Dm644 "$here/manual/index.html" "$dest/usr/share/omamobile/manual/index.html"
+# The owner's manual: its page, the skills as a page, the text itself for the agents, and the entry in the app list.
+for f in index.html agents.html MANUAL.md; do install -Dm644 "$here/manual/$f" "$dest/usr/share/omamobile/manual/$f"; done
 install -Dm644 "$here/manual/omamobile-manual.desktop" "$dest/usr/share/applications/omamobile-manual.desktop"

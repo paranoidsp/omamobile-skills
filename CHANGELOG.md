@@ -2,6 +2,11 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.2
+
+- **Manual** also shows what the agents on the phone know: a link under each chapter, and one page with all their instructions.
+- Agents answer "how do I ..." from the manual's own text, one chapter at a time.
+
 ## 0.3.1
 
 - **Manual** in the app list: how to use the phone, readable without internet.

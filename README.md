@@ -16,7 +16,8 @@ low-risk text-only package.
 ## The owner's manual
 
 `manual/MANUAL.md` becomes `manual/index.html` (`manual/render.py`, checked by `test/all`) and the app **Manual**, which opens the page
-in the browser without internet. It is a copy: change the text where the releases are kept, then copy it here with each release.
+in the browser without internet. `manual/agents.html` shows the skills to people (`manual/render.py --skills skills`), and the
+agents read `MANUAL.md` for what the owner sees and does: a fact stands in one of the two, never in both. The manual is a copy: change the text where the releases are kept, then copy it here with each release.
 
 **Add a skill:** one folder in `skills/` with a `SKILL.md` (`name` = folder name, `description`), a row here, a new
 number in `version`, an entry in `CHANGELOG.md`, then `test/all`. Text only: nothing here may run as root, so updates

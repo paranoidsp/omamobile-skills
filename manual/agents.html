@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What your agents know</title>
+<style>
+:root{color-scheme:light dark;--line:#8884}
+body{font:17px/1.5 sans-serif;margin:0 auto;max-width:40em;padding:14px 16px 64px;overflow-wrap:anywhere}
+h1{font-size:1.5em;line-height:1.25;margin:.4em 0}
+h2{font-size:1.2em;margin:1.8em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+ul,ol{padding-left:1.3em}li{margin:.4em 0}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em .5em 0;vertical-align:top;text-align:left}
+th{font-size:.85em;opacity:.7}td:first-child{width:40%}
+pre{overflow-x:auto;overflow-wrap:normal;font-size:.8em;line-height:1.45;padding:.7em;border:1px solid var(--line);border-radius:6px}
+h3{font-size:1.05em;margin:1.3em 0 .4em}.more a{display:inline-block;padding:.5em 0;font-size:.85em}
+nav a{display:block;padding:.45em 0}a{color:inherit}
+.date{opacity:.7;font-size:.85em}
+</style>
+</head>
+<body>
+<h1>What your agents know</h1>
+<p>The instructions the agents on this phone work from, word for word. You don't need them to use the phone.</p>
+<p><a href="index.html">Back to the manual</a></p>
+<nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
+<h2 id="mobile-os-feedback">Mobile OS feedback</h2>
+<p>Modelled on Omarchy's <code>omarchy-contribute</code>. Everything goes to one place: issues on <code>paranoidsp/mobile-os</code>. Bugs, annoyances, slowness and ideas are all welcome; it doesn't have to be a proven bug. If it's clearly the fault of an app we only install, still file it and say so. Never file with another project from here.</p>
+<p>Keep it quick: the user may be typing on a phone. Ask at most one question, and only if you can't tell what happened. Don't start fixing the problem unless they ask.</p>
+<h3>1. Gather</h3>
+<p>Read only, no sudo. Skip what doesn't exist on this machine.</p>
+<pre>omamobile-sm8150-release                      # release, channel, drift
+tr -d '\0' &lt; /proc/device-tree/model; uname -r
+date -Is; uptime -p
+systemctl --failed --no-legend; systemctl --user --failed --no-legend
+coredumpctl list --since -1h --no-pager 2&gt;/dev/null | tail -5</pre>
+<p>Only if it helps, look at the log of the part concerned around the time it happened (<code>journalctl --user -u UNIT --since ...</code>) and quote the few lines that matter, never a whole log. On a computer instead of the phone, ask which phone it was if that isn't clear, and leave its details out if you can't reach it.</p>
+<p><strong>Screenshot:</strong> for something visible, offer one: <code>grim /tmp/feedback.png</code>, or the newest in <code>~/Pictures/Screenshots</code>. Look at it yourself first. Attach it only if the user agrees to that picture.</p>
+<p><strong>Leave out:</strong> passwords, tokens, phone numbers, message text, contacts, Wi-Fi names, IP and MAC addresses, location, IMEI, file names from home. Replace with <code>[removed]</code>. The repo is private today and may become public.</p>
+<h3>2. Look for the same thing</h3>
+<pre>gh issue list -R paranoidsp/mobile-os --state all --search "&lt;distinctive words&gt;"
+gh issue view &lt;number&gt; -R paranoidsp/mobile-os --comments</pre>
+<ul>
+<li>Same problem, open: comment there, if you have something new (when, how often, another trigger).</li>
+<li>Same problem, closed, and the phone runs the release with the fix: it came back. File a new issue and link the old one.</li>
+</ul>
+<h3>3. Show it and wait for a yes</h3>
+<p>Show the exact title, text, and picture if any. File only after the user agrees.</p>
+<pre>**What happened:**
+**What you expected:**
+**How to get there:** (steps, or "happened once at 14:05")
+**How much it matters:** (blocks me / annoying / small / idea)
+
+**Phone:** OnePlus 7T, v0.5.6 (testing), kernel ..., up 3 hours
+**From the log:** (only if useful)
+
+Filed by &lt;model&gt; via &lt;harness&gt;.</pre>
+<p>Write in the user's own words where you can. Use your real model and harness name.</p>
+<h3>4. File</h3>
+<p>Write the text to a file first (quotes and backticks break on a command line):</p>
+<pre>gh issue create -R paranoidsp/mobile-os --title "..." --body-file /tmp/feedback.md --label feedback,bug [--attach '/tmp/feedback.png#What it shows']
+gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedback.md</pre>
+<p>Labels: <code>feedback</code> always, plus <code>bug</code> or <code>enhancement</code>. Add <strong><code>fix-now</code></strong> only if the user says it should be fixed immediately. Without it, open issues are looked at every six hours. Never write the at-sign in front of claude yourself: that is how the owner asks for an immediate fix.</p>
+<p>End with the link.</p>
+<p><strong><code>gh</code> isn't signed in?</strong> On a phone, its own GitHub token may be there. Use it for this one command, without printing it:</p>
+<pre>f=~/.config/omamobile/github-credentials
+[ -r "$f" ] &amp;&amp; GH_TOKEN=$(sed -nE 's#^https://[^:]+:([^@]+)@github\.com$#\1#p' "$f") gh issue create ...</pre>
+<p>If that fails too, don't sign in and don't install anything. Save the text (first line <code># title</code>, second line <code>labels: feedback,bug</code>) as <code>~/.local/state/omamobile/feedback/&lt;date&gt;-&lt;short-name&gt;.md</code>, with the agreed picture next to it under the same name. Say that it's saved on the phone and not on GitHub yet. On the maintainers' own phones, saved feedback is collected and filed later; everyone else can file it once <code>gh</code> is signed in.</p>
+<h2 id="omamobile-phone">Troubleshooting an Omamobile phone</h2>
+<p>Omamobile runs Arch Linux ARM (<code>pacman</code>) with Omarchy's Quickshell desktop on Hyprland, extended with touch-friendly <code>omamobile-*</code> packages. The user may be typing on a phone screen: keep answers short and ask at most one question at a time.</p>
+<ul>
+<li><strong>How do I ...?</strong> The owner's manual answers it: read only its chapter, and answer in its words. <code>grep '^## ' /usr/share/omamobile/manual/MANUAL.md</code> lists the chapters, <code>sed -n '/^## Updates/,/^## /p'</code> on it prints one.</li>
+<li>Changing a <strong>setting</strong>: use the <code>omamobile-settings</code> skill (<code>omamobile-set</code>).</li>
+<li>Reporting a <strong>bug or idea</strong>: use the <code>mobile-os-feedback</code> skill.</li>
+<li>Themes, bar layout, keybindings, window rules: use the <code>omarchy</code> skill.</li>
+</ul>
+<h3>Workflow</h3>
+<ol>
+<li>Pick the area below and read only its reference file.</li>
+<li>Look first, read-only. Ask when the problem happened and check logs around that minute.</li>
+<li>Explain what you found and what you want to change. Wait for confirmation before making changes; reading needs none.</li>
+<li>Make one small, reversible change with a backup of any file you edit, then test it and verify it survives a restart of the service or app.</li>
+<li>If it is a bug in a packaged component, report it using <code>mobile-os-feedback</code> so the next update does not overwrite a local workaround.</li>
+</ol>
+<h3>Rules for settings and package files</h3>
+<ul>
+<li>Change <strong>settings only with <code>omamobile-set</code></strong>, never by editing config JSON files, calling <code>gsettings</code>, or running <code>omarchy-toggle</code> directly: the next login or reapply restores the recorded value. Check <code>omamobile-set list | grep 'changed outside'</code> for drift.</li>
+<li>Never assume a patched file under <code>/usr</code> will survive updates: the next package upgrade overwrites it.</li>
+</ul>
+<h3>Look first (read-only)</h3>
+<pre>omamobile-sm8150-release show 2&gt;/dev/null || true     # release and drift (if installed)
+omamobile-sm8150-release check 2&gt;/dev/null || true    # which packages differ from the release
+pacman -Q | grep -E 'omamobile|squeekboard|omacam|omatel'
+grep -E 'upgraded|installed' /var/log/pacman.log | tail -20
+omamobile-set history -n 10
+systemctl --failed --plain; systemctl --user --failed --plain
+journalctl --user -u UNIT --since '14:00' --until '14:10' --no-pager   # add -b -1 for previous boot
+sudo journalctl -b -p warning --since '-10 min' --no-pager
+coredumpctl list --since today --no-pager
+ps -o lstart=,cmd= -C PROGRAM       # started before its last package upgrade? Old binary still runs
+pacman -Qo /path/to/file
+pacman -Qkk PACKAGE 2&gt;&amp;1 | grep -v ' 0 altered'</pre>
+<p>Logs may contain private messages, phone numbers, and network names: quote only the lines needed to explain the problem, never dump whole logs into files or issues.</p>
+<p>From SSH or a non-desktop shell, load the user session environment before running desktop or D-Bus commands:</p>
+<pre>export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+set -a; eval "$(systemctl --user show-environment)"; set +a</pre>
+<h3>Areas</h3>
+<table>
+<tr><th>Symptom</th><th>Read</th></tr>
+<tr><td>bar, home screen, folders, app drawer, quick settings, night light, stay awake, notifications, bubble, back gesture, font size, auto-rotate</td><td><a href="#shell">shell</a></td></tr>
+<tr><td>keyboard missing, too low, taps ignored, wrong autocorrect, learned word, swipe typing, terminal keys</td><td><a href="#keyboard">keyboard</a></td></tr>
+<tr><td>cannot unlock, pattern refused, lock clock stuck, black screen after power key</td><td><a href="#lock">lock</a></td></tr>
+<tr><td>no sound, volume, alarm, timer, do not disturb, vibration, earphones, voice typing</td><td><a href="#sound">sound</a></td></tr>
+<tr><td>battery draining fast, warm phone, slow charging, battery saver, weak battery warning</td><td><a href="#battery">battery</a></td></tr>
+<tr><td>camera black, dark, blurred, flash or video light, video choppy</td><td><a href="#camera">camera</a></td></tr>
+<tr><td>no internet, Wi-Fi, mobile data, captive portal, DNS, calls, SMS, Tailscale, location</td><td><a href="#network">network</a></td></tr>
+<tr><td>broke after an update, downgrade a package, pin a version, snapshot rollback, Waydroid</td><td><a href="#updates">updates</a></td></tr>
+</table>
+<h3>Never on the phone</h3>
+<ul>
+<li><strong>Partitions and bootloader:</strong> never touch calibration or radio partitions (<code>modemst1</code>, <code>modemst2</code>, <code>fsg</code>, <code>fsc</code>, <code>persist</code>, RPMB), inactive slots, or bootloader partitions. No <code>dd</code>, <code>fastboot</code>, <code>mkfs</code>, <code>qbootctl -s</code>, or bootloader lock/unlock.</li>
+<li><strong>Kernel and boot image:</strong> do not run boot-update tools or <code>mkinitcpio</code> by hand.</li>
+<li><strong>Manual btrfs rollback:</strong> never run <code>btrfs subvolume set-default</code> or <code>btrfs subvolume delete</code> by hand; use the documented update/rollback tools.</li>
+<li><strong>Power state:</strong> never restart, power off, suspend, or enable automatic sleep without explicit confirmation from the user.</li>
+<li><strong>Locked shell:</strong> never restart the shell, Hyprland, or SDDM while locked (<code>omarchy-shell lock isLocked</code> must return <code>false</code>).</li>
+<li><strong>Remote access:</strong> never stop, sign out, or reconfigure Tailscale, <code>sshd</code>, <code>ufw</code>, or <code>~/.ssh</code>.</li>
+<li><strong>Lock and auth files:</strong> never edit <code>/etc/pam.d/*</code>, <code>/etc/omamobile/lock-pattern*</code>, or sudoers; never ask for, type, read, or log passwords, PINs, patterns, or tokens.</li>
+<li><strong>User data:</strong> never delete Waydroid data, messages, call logs, learned keyboard words, or photos without a verified copy.</li>
+<li><strong>Media capture:</strong> never take photos, video, audio recordings, or screenshots without explicit user permission for that capture. Never read private messages, notes, or typed text.</li>
+<li><strong>Partial upgrades:</strong> never run <code>pacman -Syu</code>, <code>pacman -Sy PACKAGE</code>, <code>pacman -Rdd</code>, or full desktop updaters directly unless the release instructions call for it.</li>
+</ul>
+<h3>Small reversible fixes</h3>
+<p>Prefer the lowest-risk layer that solves the issue:</p>
+<ol>
+<li><strong>Setting:</strong> <code>omamobile-set set ID VALUE --actor agent --reason "..."</code> (persists across updates).</li>
+<li><strong>User service drop-in:</strong> <code>systemctl --user edit UNIT</code> (stored in <code>~/.config/systemd/user/</code>, persists across updates).</li>
+<li><strong>File in <code>/etc</code>:</strong> back up first; package upgrades preserve edits and write <code>.pacnew</code>.</li>
+<li><strong>File in <code>/usr</code>:</strong> last resort only; back up first (next package upgrade silently overwrites it).</li>
+<li><strong>File in <code>/usr/share/omarchy</code>:</strong> do not edit directly; <code>omamobile-omarchy-patches</code> manages patched Omarchy files.</li>
+</ol>
+<p>Before editing any file, save a backup outside directories read by services:</p>
+<pre>F=/path/to/file
+d="$HOME/.local/state/omamobile/fixes/$(date +%Y%m%d-%H%M)"
+mkdir -p "$d" &amp;&amp; cp -a "$F" "$d/"</pre>
+<p>Record the date, package version, problem, diff, test result, exact undo command, and issue/PR link in <code>~/.local/state/omamobile/fixes/LOG.md</code>. Check that <code>systemctl --user --failed --plain</code> is clean afterwards.</p>
+<h2 id="battery">Battery: inspect, save power, diagnose slow charging</h2>
+<h3>Rules first</h3>
+<ul>
+<li><strong>Safe to inspect:</strong> battery recorder output, sysfs power files, per-service CPU time, packet counters.</li>
+<li><strong>Ask first:</strong> changes the user will notice (brightness, animations, disabling features).</li>
+<li><strong>Propose via issue only:</strong> kernel, boot, modem, Wi-Fi power save, Bluetooth, Tailscale, automatic sleep/suspend, charge-limit policy, persistent root changes, package updates.</li>
+<li><strong>Never stop, pause, or restart for battery tests:</strong> shell, Hyprland, <code>omamobile-sleepd</code>, <code>omamobile-doubletap</code>, <code>mobile-os-inhibitd</code>, <code>mobile-os-msgstore</code>, <code>omatel-agent</code>, ModemManager, <code>omamobile-sms-code</code>, PipeWire, feedbackd, keyboard, D-Bus, NetworkManager, Tailscale, or SSH.</li>
+<li><strong>Never:</strong> take photos/recordings/screenshots, hold wakelocks or <code>systemd-inhibit</code>, read private messages/notifications, or disable alarms/calls/SMS/find-my-phone/remote access.</li>
+</ul>
+<h3>Look (read-only)</h3>
+<pre>omamobile-battery -H 6                   # summary: dark/lit drain, components, apps
+omamobile-battery now                    # level, current, screen state
+omamobile-battery sessions -H 48         # recent charges and battery runtime
+omamobile-battery power | python3 -m json.tool | head -40
+omamobile-battery status                 # recorder health
+omamobile-set history -n 10              # recent setting changes
+cat /sys/class/power_supply/qcom-battery/current_now   # microampere, negative while discharging
+cat /sys/class/backlight/*/bl_power                    # 0 lit, 4 dark
+for u in $(systemctl --user list-units --type=service --state=running --no-legend --plain | awk '{print $1}'); do
+  echo "$(( $(systemctl --user show -p CPUUsageNSec --value "$u") / 1000000000 )) s $u"
+done | sort -rn | head -15</pre>
+<ul>
+<li>Do not dump per-app battery/network histories into public issues.</li>
+<li>Do not read <code>/sys/kernel/debug/clk/clk_summary</code> during power measurements (reading wakes clocks).</li>
+<li>Active terminals with spinning animations or frequent SSH polling distort power measurements significantly.</li>
+</ul>
+<h3>Battery saver</h3>
+<p>Managed via Settings &gt; Power &amp; Battery (<code>saver.*</code>), the quick-settings tile, or:</p>
+<pre>omamobile-saver status</pre>
+<p><code>saver.apps</code> (freezing background apps while screen is off) defaults to off; enabling it can delay notifications until the screen wakes. If an app appears stuck after freezing, run <code>omamobile-saver thaw</code> and inspect <code>journalctl --user -u omamobile-saver</code>.</p>
+<h3>Weak battery warning</h3>
+<p>If <code>omamobile-sm8150-battery-weak</code> warns that the battery is weaker than shown, voltage sagged sharply while discharging. Advise charging soon regardless of displayed percentage. Do not drain the battery to test it.</p>
+<pre>systemctl --user status omamobile-sm8150-battery-weak</pre>
+<h3>Slow charging or minus watts on cable</h3>
+<p>Check the charge-limit and heat-guard state files first (read-only; never disable the heat guard):</p>
+<pre>cat /run/omamobile-charge-limit/state.json 2&gt;/dev/null || true
+cat /run/omamobile-charge-heat/state.json 2&gt;/dev/null || true
+cat /sys/class/power_supply/pm8150b-charger/current_max 2&gt;/dev/null || true</pre>
+<ul>
+<li><code>holding</code> in <code>omamobile-charge-limit/state.json</code> means charging paused intentionally at the configured <code>battery.charge_limit</code> until hysteresis resumes it.</li>
+<li>On a computer USB port, or when battery temperature is high/low or untrusted, the heat guard intentionally caps or stops charging.</li>
+<li>If a wall charger stays capped at 500 mA with normal temperature, inspect <code>journalctl -u 'omamobile-*-charge-heat'</code> and file an issue.</li>
+<li>If the phone draws more than the charger supplies while the screen is bright and busy, dimming or locking the screen helps most.</li>
+</ul>
+<h2 id="camera">Camera</h2>
+<p>The camera app is <code>omacam</code>, built on <code>libcamera</code>. Image processing (SoftISP) runs on either the CPU or GPU.</p>
+<p>Never take a photo, video, or audio recording to test. Ask the user to open the camera and describe what they see.</p>
+<h3>Look (read-only)</h3>
+<pre>pacman -Q omacam libcamera libcamera-ipa omamobile-device-sm8150-oneplus
+omacam --list                                                    # lists cameras without opening a stream
+systemctl --user show-environment | grep -E 'SOFTISP|OMACAM'
+journalctl --user -b -t omacam --since '-15 min' --no-pager | tail -30
+sudo journalctl -b -k --no-pager | grep -iE 'imx586|imx471|cci|camss|lc898' | tail -20
+ls /etc/libcamera/ipa/simple 2&gt;/dev/null || true
+cat ~/.config/omacam/settings.toml 2&gt;/dev/null || true</pre>
+<h3>CPU vs GPU processing</h3>
+<p><code>LIBCAMERA_SOFTISP_MODE</code> (<code>cpu</code> or <code>gpu</code>) is configured in <code>/usr/lib/environment.d/50-omamobile-sm8150-gpu.conf</code> and read at login. To test a single launch without changing system files, the user can run <code>LIBCAMERA_SOFTISP_MODE=cpu omacam</code> (or <code>gpu</code>). If preview turns pink/striped or kernel logs show GPU faults, switch back to <code>cpu</code> and file an issue. <code>OMACAM_DISPLAY=memory</code> is the expected default (<code>dmabuf</code> may stay blank).</p>
+<h3>Flash and video light</h3>
+<p>Check whether torch/flash LEDs are exposed by the running kernel:</p>
+<pre>ls /sys/class/leds | grep white || true
+grep . /sys/class/leds/white:*/{brightness,flash_fault} 2&gt;/dev/null || true
+systemctl --user list-units 'run-*'
+journalctl --user -b -t omacam | grep -iE 'flash|light' | tail</pre>
+<p>If no <code>white:*</code> LED exists, the running kernel does not expose the flash LED yet (not an app fault). If the torch LED stays stuck on after closing <code>omacam</code>, turn it off:</p>
+<pre>for l in white:torch white:flash; do
+  [ -e "/sys/class/leds/$l" ] &amp;&amp; systemd-run --user --wait -q brightnessctl -q --device="$l" set 0
+done</pre>
+<h3>Common faults</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>"No camera" or one sensor missing</td><td>Sensor probe failed at boot (<code>failed to find sensor</code> in kernel log)</td><td>Reboot (with user confirmation)</td></tr>
+<tr><td>Black preview</td><td>Another app/tab holds camera, or permission denied</td><td>Close other camera apps/tabs and reopen <code>omacam</code></td></tr>
+<tr><td>Rear camera fixed focus (sharp near, blurry far)</td><td>Running kernel lacks focus-motor driver</td><td>Kernel feature; report with kernel version</td></tr>
+<tr><td>Night/HDR dark or grainy</td><td>Known burst gain limitation</td><td>Check <code>omacam</code> version; report lighting and mode</td></tr>
+<tr><td>Choppy video</td><td>High resolution CPU/ISP load</td><td>Lower <code>video_resolution</code> in <code>omacam</code> settings</td></tr>
+<tr><td>App fails to start after update</td><td><code>libcamera</code> and <code>omacam</code> versions mismatched</td><td>Compare <code>pacman -Q</code> output; see <a href="#updates">updates</a></td></tr>
+</table>
+<p>Restart by closing and reopening <code>omacam</code>. Only roll back <code>omacam</code> alone if <code>libcamera</code> did not change.</p>
+<h2 id="keyboard">Keyboard</h2>
+<p>Omamobile uses <code>squeekboard-omamobile</code> (<code>1.43.1-N</code>). <code>squeekboard</code> is started by <code>omamobile-osk</code> in Hyprland's autostart and supervised by <code>omamobile-osk-guard.service</code>. Release notes for installed builds live in <code>/usr/share/omamobile/keyboard-changelog.md</code>.</p>
+<p>Settings live under <code>keyboard.*</code>, <code>haptics.keypress.*</code> (key presses only), and <code>haptics.touch.*</code> (Back, held icons, lock pattern). Holding the comma key (or <code>/</code> / <code>@</code> in URL/email fields) opens quick options for height, one-handed mode, number row, swipe typing, and Settings.</p>
+<h3>Look</h3>
+<pre>pgrep -a squeekboard
+systemctl --user is-active omamobile-osk-guard
+omamobile-osk which
+busctl --user get-property sm.puri.OSK0 /sm/puri/OSK0 sm.puri.OSK0 Visible
+gsettings get org.gnome.desktop.a11y.applications screen-keyboard-enabled
+omamobile-set list | grep '^keyboard'
+ls -l ~/.local/share/squeekboard</pre>
+<p>Privacy: <code>habits.txt</code>, <code>personal-words.txt</code>, and <code>thumb.txt</code> contain the user's typing data. Never print them. To check whether a specific word is saved without printing the list: <code>grep -cix 'WORD' ~/.local/share/squeekboard/personal-words.txt</code>.</p>
+<h3>Restart safely</h3>
+<p>Only while unlocked (<code>omarchy-shell lock isLocked</code> returns <code>false</code>):</p>
+<pre>pkill -x squeekboard</pre>
+<p><code>omamobile-osk-guard</code> restarts it within about 2 s. If it does not reappear after 5 s, run <code>omamobile-osk-guard --revive-once</code>. Learned words are preserved.</p>
+<h3>Common faults</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>No keyboard in any app</td><td>Process stopped or <code>screen-keyboard-enabled</code> is false</td><td>Restart keyboard above; set <code>org.gnome.desktop.a11y.applications screen-keyboard-enabled true</code></td></tr>
+<tr><td>No keyboard in one app</td><td>App does not signal text input</td><td>Use the keyboard button in the bottom strip or double-tap the pill; report the app name</td></tr>
+<tr><td>Typo is never autocorrected</td><td>Learned as a personal word</td><td>Hold the suggestion and tap <strong>Forget</strong>, or remove that line from a backup of <code>personal-words.txt</code> and restart keyboard</td></tr>
+<tr><td>Correct word gets changed</td><td>Unknown word</td><td>Tapping Backspace immediately after autocorrection teaches the word</td></tr>
+<tr><td>Correction lands in wrong box</td><td>Focus/timing bug</td><td>Report immediately with app and exact steps</td></tr>
+<tr><td>SMS code not offered</td><td><code>omamobile-sms-code.service</code> stopped or suggestions disabled</td><td>Check <code>systemctl --user status omamobile-sms-code</code> (never print the code)</td></tr>
+<tr><td>Keyboard stuck low after rotation</td><td>Wrong orientation state or old version</td><td>Check <code>hyprctl layers</code> and package version; restart keyboard while upright</td></tr>
+<tr><td>Language-specific layout broken</td><td>Custom layout override</td><td>Check <code>~/.local/share/squeekboard/keyboards/</code></td></tr>
+<tr><td>Higher memory after first swipe</td><td>Swipe dictionary stays loaded once used</td><td>Expected</td></tr>
+</table>
+<h3>Terminal row and gestures</h3>
+<p>Terminal layouts include a row above the letters (<code>Esc Tab Ctrl Alt : / { | up down</code>) with sideways-slide extras:</p>
+<pre>:  -&gt; $ * % ^          /  -&gt; ? \ ~ `        {  -&gt; } [ ]        |  -&gt; = &lt; &gt;
+Tab -&gt; Shift+Tab       Ctrl -&gt; ^C ^R ^D ^U ^W ^Z</pre>
+<p>Slide on the space bar to move the cursor (<code>keyboard.space-moves-cursor</code>). Double-tap Ctrl or Alt to lock it. Hold a key and slide up slightly to repeat.</p>
+<p><code>keyboard.forget-learned</code> clears learned words at the next text field: only ever set it when the user explicitly asks, and back up <code>~/.local/share/squeekboard</code> first.</p>
+<h3>Way back</h3>
+<p>Single-package rollback is described in <a href="#updates">updates</a>. Restart the keyboard after changing versions.</p>
+<h2 id="lock">Lock and unlock</h2>
+<p>The lock screen lives inside the shell (<code>/usr/share/omarchy/shell/plugins/lock</code>, patched by <code>omamobile-omarchy</code>). Phones support pattern or password unlock; the password is required after a restart, after the configured timeout (<code>lock.password_after_hours</code>), after too many wrong patterns, after a remote lock, and for system auth prompts.</p>
+<h3>Safety rules</h3>
+<ul>
+<li>Never edit <code>/etc/pam.d/*</code>, <code>/etc/omamobile/lock-pattern</code>, <code>lock-pattern-policy.json</code>, <code>/usr/lib/omamobile-omarchy/lock-*</code>, or lock QML files directly on the phone.</li>
+<li>Never restart the shell, Hyprland, SDDM, or <code>omamobile-lock-pattern.socket</code> while locked (<code>omarchy-restart-shell</code> refuses while locked; never bypass that).</li>
+<li>Never kill <code>quickshell</code> directly: Hyprland drops into a failsafe screen with no on-screen keyboard.</li>
+<li>Never ask for, type, read, or log passwords, PINs, or patterns. Users change them via Settings &gt; Lock &amp; Security or by typing <code>omamobile-password</code> / <code>sudo omamobile-pattern set</code> themselves.</li>
+<li>Before testing anything lock-related, confirm a second way in works (such as SSH over Tailscale) and the user knows their password.</li>
+</ul>
+<h3>Look (read-only)</h3>
+<pre>omarchy-shell lock isLocked
+omarchy-shell lock status
+omamobile-pattern status
+omamobile-set list | grep '^lock'
+systemctl status omamobile-lock-pattern.socket --no-pager
+sudo journalctl -b --since '-10 min' --no-pager | grep -iE 'lock-pattern|pam_|faillock' | tail -20
+faillock --user "$USER"</pre>
+<h3>Common faults</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>Pattern not offered, asks for password</td><td>Post-reboot, timeout, wrong-attempt limit, or remote lock</td><td>Expected; enter password once</td></tr>
+<tr><td>Right pattern refused</td><td>Lockout backoff after failed tries (30 s, then doubling)</td><td>Wait; check <code>omamobile-pattern status</code></td></tr>
+<tr><td>Password refused repeatedly</td><td>Caps, numeric pad vs letters, or faillock counter</td><td>Wait for lockout window; switch pad to letters; check <code>faillock</code></td></tr>
+<tr><td>Keyboard covers pattern</td><td>Old <code>omamobile-omarchy</code> version</td><td>Swipe keyboard down or press power twice; check version</td></tr>
+<tr><td>Lock clock frozen</td><td>Screen woke without lock wake handler</td><td>Press power off and on; check version</td></tr>
+<tr><td>Black screen after power key</td><td>Display failed to resume or device slept</td><td>Press power again and wait 5 s; if unresponsive, force reboot via hardware keys</td></tr>
+<tr><td>Shell crashed on lock screen</td><td>Process error</td><td>From SSH only: <code>omarchy-restart-shell</code> (keeps screen locked); otherwise hardware reboot</td></tr>
+</table>
+<h3>Way back</h3>
+<p>Undo a lock setting with <code>omamobile-set undo ID --actor agent --reason "..."</code>. Only roll back <code>omamobile-omarchy</code> together with matching shell/Omarchy versions while unlocked (see <a href="#updates">updates</a>). <code>omamobile-omarchy-patches status</code> and <code>verify</code> are read-only; do not run <code>restore</code> or <code>apply</code> casually on a phone.</p>
+<h2 id="network">Network, calls, SMS, Tailscale, location</h2>
+<p>Never change network configuration from the phone without explicit approval: it is how remote access works. Do not run <code>nmcli connection delete/modify</code>, edit <code>/etc/NetworkManager</code>, change <code>ufw</code>, run <code>mmcli --reset/--disable</code>, stop NetworkManager or ModemManager, run <code>qmicli</code>, unload Wi-Fi drivers, or run <code>tailscale up/down/set/logout</code>.</p>
+<h3>Look (keep network names, IPs, and phone numbers private)</h3>
+<pre>nmcli -f DEVICE,TYPE,STATE dev
+nmcli networking connectivity                   # full | limited | portal | none
+ip route show default
+nmcli -f IN-USE,FREQ,SIGNAL,RATE dev wifi list --rescan no
+mmcli -m any | grep -E 'state|signal quality|access tech|power state'
+resolvectl query example.com
+omamobile-set get connectivity.dns --live
+ping -c 5 1.1.1.1
+ping -c 5 -I qmapmux0.0 1.1.1.1                 # mobile data path only
+tailscale status --json | jq -r .BackendState
+sudo journalctl -b -u NetworkManager -u wpa_supplicant --since '-10 min' --no-pager | grep -iE 'state change|reject|disconnect|portal' | tail -20</pre>
+<p><code>qrtr0 connected</code> in <code>nmcli</code> is the modem control path; <code>unmanaged</code> for <code>qmapmux0.*</code> and <code>usb0</code> is normal.</p>
+<h3>Common faults</h3>
+<p>Switching radios off from a remote agent session can cut off remote access; ask the user to toggle tiles when needed.</p>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>Mobile data connected but very slow</td><td>Stalled bearer or congestion</td><td>Toggle mobile data off for 10 s and back on via tile; note time and signal</td></tr>
+<tr><td>Mobile data dropped</td><td>Temporary bearer loss</td><td><code>omamobile-sm8150-data-reconnect</code> retries automatically; wait 2 min before toggling tile</td></tr>
+<tr><td>Calls, SMS, data, and Wi-Fi all dead at once</td><td>Modem crash</td><td>Wait for automatic recovery or ask user to reboot</td></tr>
+<tr><td>Captive-portal Wi-Fi has no login page</td><td>Traffic routed over mobile data</td><td>Open the "needs a login" notification (<code>omamobile-wifi-login open</code>), or toggle mobile data off briefly, open <code>http://neverssl.com</code>, log in, then re-enable</td></tr>
+<tr><td>Hostnames fail while <code>ping 1.1.1.1</code> works</td><td>DNS server unreachable</td><td>With user confirmation, reset <code>connectivity.dns</code> to <code>automatic</code> via <code>omamobile-set</code></td></tr>
+<tr><td>Bluetooth or Wi-Fi stays off after airplane mode</td><td>Radio resume issue</td><td>Toggle tiles; reboot if persistent</td></tr>
+</table>
+<p>Leave <code>connectivity.wifi_powersave</code> and <code>connectivity.wifi_powersave_lit</code> alone unless the user asks to change them. Remember that airplane mode may stop Tailscale too until radios return.</p>
+<h3>Calls and SMS</h3>
+<pre>systemctl --user is-active omatel-agent mobile-os-msgstore
+systemctl is-active ModemManager omamobile-sm8150-sim-watch</pre>
+<p>Do not read or print messages or call logs (<code>~/Messages</code>, <code>~/CallLog</code>). Never place test calls or send test SMS. For missed/silent calls, note the exact time, Wi-Fi vs mobile, and whether earphones were connected, then report it.</p>
+<h3>Tailscale</h3>
+<p>Read-only checks only: <code>tailscale status</code>, <code>tailscale netcheck</code>. If status reports <code>NeedsLogin</code>, the user signs in themselves.</p>
+<h3>Location (GNSS)</h3>
+<pre>cat /run/omamobile-sm8150-gnss/status 2&gt;/dev/null || true   # do not copy coordinates out
+omamobile-set get privacy.location --live
+systemctl is-active geoclue
+systemctl --user is-active omamobile-geoclue-agent</pre>
+<p>Indoors, no fix is normal; outdoors, allow a few minutes for the first fix. Only test with location queries when the user explicitly agrees, and never copy coordinates into issues or logs.</p>
+<h2 id="shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</h2>
+<p>The desktop runs as one program: <code>quickshell -n -p /usr/share/omarchy/shell</code> (Omarchy's shell with Omamobile patches and plugins in <code>/usr/share/omamobile/shell/plugins/omamobile.*</code>, linked from <code>~/.config/omarchy/plugins</code>). It also hosts the lock screen.</p>
+<h3>Look</h3>
+<pre>omarchy-shell shell ping; omarchy-shell lock isLocked
+omarchy-shell shell listPlugins | head -60
+journalctl --user -b -t omarchy-shell --since '-15 min' --no-pager | tail -40
+hyprctl layers | grep -oE 'namespace: [^,]*' | sort | uniq -c
+hyprctl clients -j | jq -r '.[] | "\(.class) \(.workspace.name) \(.size)"'   # omit titles (may be private)
+ls ~/.config/omamobile
+omamobile-omarchy-patches status</pre>
+<h3>Restart safely</h3>
+<p>Only while unlocked:</p>
+<pre>[ "$(omarchy-shell lock isLocked)" = false ] &amp;&amp; omarchy-restart-shell</pre>
+<p>Open apps stay running; notifications in the list may clear; 5 to 15 s without a bar is normal. Never run <code>pkill quickshell</code>, <code>hyprctl reload</code>, or exit Hyprland to refresh the shell.</p>
+<h3>Changing shell configuration</h3>
+<ul>
+<li>Tiles, home layout, and bubble settings can be changed by touch or by editing <code>~/.config/omamobile/*.json</code> (copy first, then restart the shell while unlocked).</li>
+<li>Bar and widgets: use the <code>omarchy</code> skill.</li>
+<li>Avoid editing critical plugins (<code>omamobile.bar</code>, <code>.home</code>, <code>.keyboard</code>, <code>.back</code>, <code>.call</code>, <code>.launcher</code>, or Omarchy's <code>lock</code> and <code>notifications</code>) directly on a daily phone: a single QML error can block typing, unlocking, or calls/alarms.</li>
+<li>If testing a non-critical plugin change with user confirmation, back it up first, restart only while unlocked, and immediately check <code>omarchy-shell shell ping</code> and <code>journalctl --user -b -t omarchy-shell</code>. Restore the backup and restart immediately on any QML error.</li>
+</ul>
+<h3>Useful features and settings</h3>
+<ul>
+<li><strong>Night light:</strong> <code>display.nightlight</code>, <code>.warmth</code>, <code>.dim</code>, <code>.schedule</code>, <code>.from</code>, <code>.to</code>.</li>
+<li><strong>Status bar:</strong> <code>omamobile-set list | grep '^bar'</code> (watts under battery percentage, network speed beside clock when traffic is above threshold, 24 h clock, battery style).</li>
+<li><strong>Notification history:</strong> <code>notifications.history</code>, <code>.history_days</code> (never read <code>~/.local/state/omamobile/notification-history</code>).</li>
+<li><strong>Stay awake:</strong> tapping the stay-awake indicator in the bar adjusts the remaining time or ends it.</li>
+<li><strong>Folders on home:</strong> hold an app and drop it onto another, or use <code>omamobile-home</code> with user confirmation. Backups are saved as <code>home.json.before-*</code>.</li>
+<li><strong>Font size:</strong> <code>accessibility.text_size</code> (9 to 18, default 12) and <code>accessibility.terminal_size</code> (<code>same</code>, or 7 to 20 pt). Open terminals keep their old size; newly opened ones use the new size.</li>
+<li><strong>Receiving files:</strong> <code>sharing.receive</code> (off by default).</li>
+</ul>
+<h3>Common faults</h3>
+<table>
+<tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr>
+<tr><td>Quick-settings tile jumps back or ignores first tap</td><td>Sheet still animating, or stale state arrived</td><td>Tap again; if reproducible later, report the tile name</td></tr>
+<tr><td>Pill missing at bottom while touches still work</td><td>Old shell state</td><td>Check package version, restart shell while unlocked</td></tr>
+<tr><td>Notification or alarm card stays stuck</td><td>Card outlived its sender</td><td>Swipe away, or <code>omarchy-shell notifications dismiss "TITLE"</code>; shell restart last</td></tr>
+<tr><td>No notification banners</td><td>Do not disturb or night schedule active</td><td>See <a href="#sound">sound</a></td></tr>
+<tr><td>App opens twice or fails to launch</td><td>Launch/runtime error</td><td>Check <code>journalctl --user --since '-5 min'</code> around launch time</td></tr>
+<tr><td>Window clipped or tiny</td><td>Missing window rule</td><td>Check <code>hyprctl clients</code>, add a rule via the <code>omarchy</code> skill</td></tr>
+<tr><td>Whole desktop sluggish</td><td>Memory pressure</td><td>Check <code>free -h</code>; close Android/Waydroid or heavy browser tabs first</td></tr>
+</table>
+<h3>Auto-rotate</h3>
+<p><code>omamobile-autorotate.service</code> rotates the display from the motion sensor while lit and unlocked (lock screen stays upright).</p>
+<pre>pacman -Q omamobile-autorotate
+systemctl --user is-active omamobile-autorotate
+systemctl is-active iio-sensor-proxy omamobile-sm8150-sensors
+omamobile-set get display.autorotate --live
+ls ~/.local/state/omamobile/rotation-lock 2&gt;/dev/null || true
+hyprctl monitors -j | jq -c '.[] | {name, transform}'</pre>
+<p>Stuck sideways: toggle the rotation-lock tile, or run <code>systemctl --user restart omamobile-autorotate</code>. If sensors do not respond, inspect <code>sudo journalctl -b -u iio-sensor-proxy</code> and file an issue rather than restarting low-level sensor daemons.</p>
+<h2 id="sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</h2>
+<p>Never record audio to test. Ask before playing any sound aloud.</p>
+<h3>Sound (PipeWire and WirePlumber)</h3>
+<pre>omamobile-volume list --json
+omamobile-set get sound.mode                 # ring | vibrate | silent (side slider)
+wpctl status | sed -n '/Audio/,/Video/p'     # * marks default sink; missing "Built-in Audio" means card failed to load
+pactl list short sink-inputs
+pactl list short source-outputs              # should be empty when idle
+systemctl --user --failed --plain
+journalctl --user -b -u wireplumber -u pipewire --since '-10 min' --no-pager | tail</pre>
+<ul>
+<li>Wrong output device: <code>wpctl set-default ID</code>. Single silent app: check its stream volume in <code>wpctl status</code>.</li>
+<li>No sound anywhere while the sound card is present: <code>systemctl --user restart wireplumber pipewire pipewire-pulse</code> (never during a call or ringing alarm).</li>
+<li>Sound card missing completely: requires a phone reboot (with user confirmation) and a bug report.</li>
+<li>Never change audio routing during an active call.</li>
+</ul>
+<h3>Alarms</h3>
+<p>Alarms live in <code>~/.config/mobile-os/alarms/</code> with systemd user timers that wake the system. Never delete, disable, or edit an alarm without the user, never stop <code>mobile-os</code> units, and never run <code>systemctl --user daemon-reload</code> while an alarm is ringing. Note that alarm labels may be private.</p>
+<pre>mobile-os alarm list
+systemctl --user list-timers --all --no-pager | grep -i alarm
+omamobile-alarm-ring --how                   # loud, vibrate, or off right now
+omamobile-set list | grep -E 'sound.alarms|dnd'
+omamobile-volume get alarm
+journalctl --user --since today --no-pager | grep -iE 'alarm' | tail -20</pre>
+<p>Only the physical ring/vibrate/silent slider controls alarms: ring and vibrate sound out loud, silent keeps them off. Do not disturb does not silence alarms. If an alarm failed to ring, note the slider position, DND state, <code>--how</code>, alarm volume, and log lines from that minute, then report it via <code>mobile-os-feedback</code>.</p>
+<p>To change or recover an alarm with user confirmation: <code>mobile-os alarm edit ID --when 07:30</code>, <code>mobile-os alarm undo</code>, or <code>mobile-os alarm test ID</code> (plays aloud).</p>
+<h3>Do not disturb and vibration</h3>
+<ul>
+<li>DND: <code>omamobile-set get notifications.dnd --live</code>, night schedule <code>notifications.dnd.schedule</code>, <code>.from</code>, <code>.to</code>, timer <code>omamobile-dnd-schedule.timer</code>.</li>
+<li>Haptics: <code>haptics.keypress.*</code> (keyboard keys), <code>haptics.touch.*</code> (Back, held icons, lock pattern), and <code>haptics.max</code>. State lives in <code>~/.local/state/omamobile/haptics.json</code>.</li>
+<li>If vibration stops completely for notifications and calls (feedbackd stuck thinking the motor is busy), restart it only when no call or alarm is active: <code>systemctl --user restart 'dbus-:*-org.sigxcpu.Feedback@*.service'</code> and file a report.</li>
+</ul>
+<h3>Earphones</h3>
+<pre>bluetoothctl devices Connected               # MAC addresses are private
+omamobile-earphones status
+systemctl --user status omamobile-earphones</pre>
+<p>Audio still on phone speaker while connected: <code>wpctl set-default</code>. Bluetooth unresponsive after airplane mode or reboot: toggle Bluetooth off for 10 s and back on; if still dead, check <code>sudo journalctl -b -u bluetooth</code> (reboot may be required; do not unload drivers).</p>
+<h3>Voice typing and agent bubble</h3>
+<pre>systemctl --user status voxtype
+cat "$XDG_RUNTIME_DIR/voxtype/state" 2&gt;/dev/null || true
+omamobile-voice toggle|cancel|snapshot</pre>
+<ul>
+<li>Never run <code>voxtype history</code> or <code>voxtype -v</code>: that can expose dictated speech.</li>
+<li>If listening accidentally: <code>omamobile-voice cancel</code>.</li>
+<li>If nothing gets typed: verify a text field is focused and check <code>systemctl --user status voxtype</code>.</li>
+<li>If on-demand voice typing is enabled on the phone, <code>voxtype</code> showing <code>inactive</code> while idle is expected.</li>
+<li>Agent bubble settings/state: <code>agent.bubble</code>, <code>omamobile-bubble</code>, <code>~/.config/omamobile/bubble.json</code>.</li>
+</ul>
+<h2 id="updates">Updates, going back, pinning, Waydroid</h2>
+<h3>Look (read-only)</h3>
+<pre>omamobile-sm8150-release show 2&gt;/dev/null || true
+omamobile-sm8150-release check 2&gt;/dev/null || true
+pacman -Q omamobile-shell omamobile-settings squeekboard-omamobile omamobile-skills
+grep -E ' (upgraded|downgraded|installed|removed) ' /var/log/pacman.log | tail -30
+sudo omamobile-sm8150-update status
+sudo omamobile-sm8150-snapshot list
+sudo omamobile-sm8150-small-updates check
+omamobile-set get updates.small_automatic
+omamobile-set get updates.channel
+for d in ~/.cache/offers/*/; do [ -d "$d" ] &amp;&amp; echo "$d $(cat "$d/state" 2&gt;/dev/null)"; done
+pacman-conf IgnorePkg
+omamobile-omarchy-patches status</pre>
+<h3>Roll back one package (no reboot)</h3>
+<p>Only for self-contained userspace packages (such as <code>squeekboard-omamobile</code>, <code>omacam</code>, <code>omamobile-shell</code>, <code>omamobile-battery-stats</code>, <code>omamobile-earphones</code>, <code>omamobile-autorotate</code>, <code>omamobile-skills</code>), and only with user confirmation above 20 % battery:</p>
+<pre>ls ~/.cache/offers/*/old/ /var/cache/pacman/pkg/ 2&gt;/dev/null | grep NAME
+pacman -Q NAME                                                   # record current version first
+pacman -U --print --print-format '%n %v' /full/path/NAME-OLDVER.pkg.tar.zst
+sudo pacman -U --noconfirm /full/path/NAME-OLDVER.pkg.tar.zst
+pacman -Q NAME; pacman -Qk NAME; tail -3 /var/log/pacman.log</pre>
+<ul>
+<li>Never pass <code>-dd</code>, <code>--overwrite</code>, or <code>--nodeps</code>, and never kill a running <code>pacman</code>.</li>
+<li>Every pacman transaction creates a snapshot and prunes the oldest: record <code>snapshot list</code> before testing rollbacks.</li>
+<li>Restart only the affected program (for the shell, only while unlocked).</li>
+<li>Some packages must move together: <code>omamobile-settings</code> + <code>omamobile-settings-app</code>, <code>libcamera*</code> + <code>omacam</code>, <code>omamobile-shell</code> + <code>omamobile-omarchy</code> + <code>omarchy</code>.</li>
+<li>Never downgrade core packages by hand on the phone: kernel (<code>linux-omamobile-sm8150</code>), <code>mesa</code>, <code>hyprland</code>, <code>aquamarine</code>, <code>glibc</code>, <code>systemd</code>, <code>networkmanager</code>, <code>modemmanager</code>, <code>omamobile-device-*</code>, <code>omamobile-sm8150-*</code>.</li>
+</ul>
+<h3>Pin a package temporarily</h3>
+<p>Back up <code>/etc/pacman.conf</code> first, then add the package name to <code>IgnorePkg</code> under <code>[options]</code> (keeping existing entries such as <code>linux-aarch64</code>). Verify with <code>pacman-conf IgnorePkg</code>, log it in <code>fixes/LOG.md</code>, and remove the pin once a fixed release ships.</p>
+<h3>Whole-system rollback</h3>
+<p>From Power &gt; System &gt; <strong>Boot previous snapshot</strong>, or inspect read-only with <code>omamobile-boot-previous status</code> (never run <code>omamobile-boot-previous</code> without <code>status</code> from an agent: it initiates rollback and reboot). Rollback restores <code>/</code> while keeping <code>/home</code>. Never run <code>btrfs subvolume</code> commands by hand.</p>
+<h3>Waydroid (Android apps)</h3>
+<p>Read-only checks: <code>omamobile-waydroid status</code> and <code>omamobile-waydroid check</code>. User control: <code>omamobile-waydroid open</code> and <code>omamobile-waydroid close</code>. Never run <code>waydroid init</code>, <code>omamobile-waydroid init</code>, or <code>props</code>, and never delete <code>/var/lib/waydroid</code> or <code>~/.local/share/waydroid</code> (user apps and data live there). Close Waydroid when finished to free memory.</p>
+<h3>Pacman database lock</h3>
+<p>If pacman reports "unable to lock database", check first before touching anything:</p>
+<pre>pgrep -a pacman || true
+sudo ls /.snapshots/omamobile-small-updates/running.json 2&gt;/dev/null || true
+grep -E 'transaction (started|completed|failed|interrupted)' /var/log/pacman.log | tail -2</pre>
+<p>If pacman is running, <code>running.json</code> exists, or the last transaction says <code>started</code>, do not remove the lock or reboot: notify the user and report it. Only if the last transaction clearly completed may the user approve removing <code>/var/lib/pacman/db.lck</code>.</p>
+<h2 id="omamobile-settings">Omamobile settings</h2>
+<p>Every setting change goes through <code>omamobile-set</code> (also <code>omarchy setting</code>). It validates the value, applies it through the setting's packaged backend, checks that it reads back correctly, and commits it to the phone's settings journal (branch <code>phone/&lt;id&gt;</code> of the user config repo). Undo, revert and rollback are new commits, so nothing is lost. Editing a settings file by hand bypasses all of that, and the next login's reapply overwrites the edit.</p>
+<h3>Rules</h3>
+<ol>
+<li>Always pass <code>--actor agent --reason "&lt;why, one line&gt;"</code> on <code>set</code>, <code>reset</code>, <code>undo</code>, <code>revert</code> and <code>rollback</code>.</li>
+<li>Look before you change: run <code>omamobile-set describe ID</code> (type, range, default, risk, the value in each layer, lock state). For anything risky, also run <code>omamobile-set get ID --live</code>.</li>
+<li>Scope: with no <code>--scope</code>, a change goes to the topmost layer that already holds the key, else this phone's layer. Use <code>--scope common</code> (every phone) or <code>--scope profile</code> (the active profile) only when the human asked for that reach. <code>per_device</code> settings refuse those scopes.</li>
+<li>Profile pins: exit code 4 means the active profile locks this setting. Don't work around it. Tell the human and name the profile.</li>
+<li>Risky settings (<code>risk = "lockout"</code>, e.g. display scale or call routing) take effect at once and revert by themselves after about 15 s unless confirmed. Before you run <code>omamobile-set confirm ID</code>, check that the phone is still usable. Over SSH, it must still answer a fresh command. A human must say the screen or audio is fine where that matters. If you can't check, let it revert.</li>
+<li>Profiles (<code>lab</code>, <code>carry</code>) are not switched with <code>set</code>. The switch needs the human's password through the authenticated profile command. Ask the human. <code>omamobile-set list --json</code> shows the active profile read-only.</li>
+<li>Secrets (Wi-Fi keys, the hotspot password, the lock pattern) are never settings. Use their own tools.</li>
+<li>Exit codes: 0 ok, 1 failed (the backend refused or read back wrong; nothing committed), 2 bad input, 3 not available on this phone, 4 locked by the profile.</li>
+</ol>
+<h3>Common tasks</h3>
+<table>
+<tr><th>Want</th><th>Command</th></tr>
+<tr><td>What can be set</td><td><code>omamobile-set list</code> (<code>--json</code> for everything, <code>--page Power</code> for one page)</td></tr>
+<tr><td>One setting in detail</td><td><code>omamobile-set describe power.heartbeat</code></td></tr>
+<tr><td>Current value</td><td><code>omamobile-set get haptics.keypress.strength</code> (<code>--live</code> asks the hardware)</td></tr>
+<tr><td>Change</td><td><code>omamobile-set set haptics.keypress.strength 60 --actor agent --reason "taps too weak"</code></td></tr>
+<tr><td>Back to the default</td><td><code>omamobile-set reset display.scale --actor agent --reason "..."</code></td></tr>
+<tr><td>Who changed what</td><td><code>omamobile-set history</code> or <code>omamobile-set history battery.charge_limit -n 5</code></td></tr>
+<tr><td>Undo the last change, or of one setting</td><td><code>omamobile-set undo</code> / <code>omamobile-set undo battery.charge_limit --actor agent --reason "..."</code></td></tr>
+<tr><td>Undo one older change</td><td><code>omamobile-set revert &lt;commit&gt; --actor agent --reason "..."</code></td></tr>
+<tr><td>Everything back to a time or tag</td><td><code>omamobile-set rollback --to "today 18:00" --actor agent --reason "..."</code> (<code>--scope common</code> for one layer)</td></tr>
+<tr><td>Last known good states</td><td><code>omamobile-set good</code> (then <code>rollback --to good/&lt;phone&gt;/&lt;time&gt;</code>)</td></tr>
+<tr><td>What differs from defaults, or from a time</td><td><code>omamobile-set diff</code> / <code>omamobile-set diff --to "yesterday"</code></td></tr>
+<tr><td>Keep a pending risky change</td><td><code>omamobile-set pending</code>, then <code>omamobile-set confirm display.scale</code></td></tr>
+<tr><td>Validate schema and values</td><td><code>omamobile-set build --check</code></td></tr>
+</table>
+<h3>On the phone vs from the hub</h3>
+<p>On the phone, run the commands directly as the phone's user.</p>
+<p>From the hub, the commands are the same, run over Tailscale SSH as the phone's user. The phone keeps its own journal, and the hub pulls it later:</p>
+<pre>ssh user@phone omamobile-set get power.heartbeat
+ssh user@phone 'omamobile-set set power.heartbeat lab --actor agent --reason "bench work tonight"'</pre>
+<p>A change for every phone is a commit to the hub's repo (<code>~/src/omamobile-user</code>, <code>settings/common.toml</code> or <code>settings/profiles/&lt;p&gt;.toml</code>), validated and then delivered (GitOps). See <a href="#omamobile-settings-reference">reference.md</a>.</p>
+<h2 id="omamobile-settings-reference">omamobile-settings reference</h2>
+<h3>Layers (later wins; a profile-locked id takes the profile's value)</h3>
+<pre>schema default  &lt;  settings/common.toml  &lt;  settings/profiles/&lt;active&gt;.toml  &lt;  settings/phones/&lt;id&gt;.toml</pre>
+<p>The files hold flat TOML: <code>"power.heartbeat" = "lab"</code>. <code>settings/profiles/&lt;p&gt;.locks</code> lists the ids the profile pins. The active profile comes from <code>/var/lib/omamobile/profile/current.json</code> (root-owned).</p>
+<h3>Schema</h3>
+<p>TOML fragments. The packaged ones in <code>/usr/share/omamobile/settings.d/</code> are the only ones that may declare backends. The repo's <code>settings/schema/*.toml</code> and <code>~/.config/omamobile/settings.d/</code> may restyle a packaged id or add a journal-only id. An entry:</p>
+<pre>["battery.charge_limit"]
+title = "Stop charging at"; page = "Power &amp; Battery"; type = "int"; min = 50; max = 100; step = 5; default = 100
+per_device = true; note_path = "note"   # a sentence about right now, shown in place of the summary
+set = ["/usr/lib/omamobile-settings/backends/charge.sh", "set", "limit", "{value}"]
+get = ["/usr/lib/omamobile-settings/backends/charge.sh", "get"]; get_path = "limit"</pre>
+<h3>Fleet changes from the hub</h3>
+<ol>
+<li>Edit <code>settings/common.toml</code> or <code>settings/profiles/&lt;p&gt;.toml</code> in <code>~/src/omamobile-user</code> and commit it to <code>main</code> with a message that says why. Don't run <code>set</code> on the hub: it would run the backends on the hub.</li>
+<li>Validate for each phone: <code>omamobile-set --repo ~/src/omamobile-user --phone PHONE --rev main build --check</code>.</li>
+<li>Deliver: <code>tools/fleet apply-config PHONE</code>. That pushes main over Tailscale, and the phone runs <code>omamobile-set reapply --actor fleet</code>. Apply to a test (<code>lab</code>) phone first, and a daily (<code>carry</code>) phone after a healthy tick.</li>
+<li>Drift: <code>~/.local/state/omamobile-settings/applied.json</code> on each phone names the main commit it applied.</li>
+</ol>
+<h3>Recovery</h3>
+<ul>
+<li>A risky change that was not confirmed reverts by itself after about 15 s.</li>
+<li>After 3 session starts in a row without 10 healthy minutes, the phone rolls back to the last <code>good/</code> tag. <code>touch ~/.local/state/omamobile-settings/safe-mode</code> does the same at the next login.</li>
+<li>Package and kernel rollback are separate (btrfs snapshots, <code>fleet rollback</code>).</li>
+</ul>
+</body>
+</html>

@@ -34,6 +34,20 @@ done
 
 python3 "$here/manual/render.py" "$here/manual/MANUAL.md" | diff -q - "$here/manual/index.html" >/dev/null ||
   fail "manual/index.html is stale: manual/render.py manual/MANUAL.md > manual/index.html"
+python3 "$here/manual/render.py" --skills "$here/skills" | diff -q - "$here/manual/agents.html" >/dev/null ||
+  fail "manual/agents.html is stale: manual/render.py --skills skills > manual/agents.html"
+python3 - "$here/manual" <<'PY' || fail "a link in the manual's pages leads nowhere"
+import pathlib, re, sys
+pages = {n: (pathlib.Path(sys.argv[1]) / n).read_text() for n in ("index.html", "agents.html")}
+ids = {n: set(re.findall(r'id="([^"]+)"', t)) for n, t in pages.items()}
+bad = []
+for n, t in pages.items():
+    for page, _, anchor in (h.partition("#") for h in re.findall(r'href="(?!http)([^"]+)"', t)):
+        if (page or n) not in pages or (anchor and anchor not in ids[page or n]):
+            bad.append(f"{n}: {page}#{anchor}")
+print("\n".join(bad), end="")
+sys.exit(bool(bad))
+PY
 
 python3 - "$here/skills" "$here/manual" <<'PY'
 import os, re, sys
@@ -73,7 +87,8 @@ for root, _, files in [*os.walk(skills_dir), *os.walk(sys.argv[2])]:
             continue
         skill = rel.split(os.sep, 1)[0]
         text = open(path, encoding="utf-8").read()
-        for pat, why in global_forbidden + (non_feedback if skill != "mobile-os-feedback" else []):
+        # agents.html is the skills again, the feedback skill with them: each source is checked by itself
+        for pat, why in global_forbidden + (non_feedback if skill != "mobile-os-feedback" and fn != "agents.html" else []):
             if re.search(pat, text):
                 errors.append(f"{rel}: forbidden {why}")   # not the pattern: a CI log is public
         if fn.endswith(".md"):
