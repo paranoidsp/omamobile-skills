@@ -2,9 +2,13 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
-## 0.3.4
+## 0.3.6
 
 - The app-building skill is corrected after its first real app: sound that obeys the media volume, pictures that don't hang on background work, dark dialogs, packaging before a repository is published, and new notes on background work, the microphone, notification buttons, sharing and long lists.
+
+## 0.3.5
+
+- The manual is true for v1.5.7: the volume slider, the keyboard over a full screen, the audio button (off at first) and video calls in the browser.
 
 ## 0.3.3
 

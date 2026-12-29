@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Your phone: owner's manual
@@ -21,6 +21,8 @@ For the OnePlus 7 and OnePlus 7T running Omamobile (Arch Linux with the Omarchy 
 | Go back | swipe in from the left or right edge |
 | Quick settings and notifications | pull down from the top |
 | Keyboard up or down | double-tap the pill, or tap the keyboard key at its end |
+| Keyboard over a full screen | pull down from the top edge, tap the **Keyboard** tile |
+| Leave a full screen | swipe in from the edge twice (the first swipe only shows the arrow) |
 | Speak to the phone | hold the pill |
 | Lock and screen off | press Power |
 | Wake | press Power, or double-tap the dark screen |
@@ -29,13 +31,15 @@ For the OnePlus 7 and OnePlus 7T running Omamobile (Arch Linux with the Omarchy 
 | Make a folder | hold an app and drop it onto another; tap the folder's name to rename it |
 | Turn the screen | the auto-rotate tile; with it off, a turn button appears when you hold the phone sideways |
 
-In the Camera app a volume key takes the photo. While an alarm rings, a volume key snoozes it. While a call rings, a volume key silences it.
+In the Camera app a volume key takes the photo. While an alarm rings, a volume key snoozes it. While a call rings, the first press of a volume key silences it; after that the keys change the ringtone's volume.
 
 ## Sound, volume and the slider
 
 - **Alert slider:** **top rings, middle vibrates, bottom is silent.** To turn the ends round: Settings > Sound & Haptics > "Alert slider: ring is".
-- **Volume box:** press a volume key. A box beside the keys shows the volume you are changing and the sound mode (tap it to change). Its button opens all four volumes and Sound settings (not on the lock screen). It goes away after 3 seconds.
+- **Volume box:** press a volume key. One upright slider appears beside the keys, for one sound: the call's volume in a call, the ringtone's while a call rings, otherwise what is playing (Media when nothing is). The keys and your finger move it. The button above it changes between ring, vibrate and silent; the one below opens all four volumes and Sound settings (not on the lock screen). It goes away after 3 seconds or when you touch beside it.
 - **Four volumes:** Media, Calls, Ringtone & notifications, Alarms.
+- The volume slider in the pull-down moves the call's volume during a call.
+- **Notifications** have two short sounds of their own, quieter than the ringtone.
 - **Do not disturb** (the Silence tile) stops banners and notification sounds. It does not stop alarms.
 - **Alarms** ring when the slider is at ring. At vibrate and silent they do what you chose in Settings > Sound & Haptics (at first: ring out loud on vibrate, stay off on silent).
 - **Earphones:** Bluetooth earphones work; some Apple, Oppo and OnePlus models also show their battery.
@@ -43,12 +47,44 @@ In the Camera app a volume key takes the photo. While an alarm rings, a volume k
 ## Type and dictate
 
 - **Special signs:** hold a letter (hold **d** for $). In the terminal there is an extra row above the letters; slide sideways from a key for more.
+- **Bring the keyboard up on any screen** (from v1.5.7): pull down from the top edge and tap the Keyboard tile, also over a video or a full-screen browser. It stays until you hide it or go to another app.
+  The tile was put into the first row for you once; move or remove it as you like.
+- **Escape:** Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key.
 - **Move the cursor:** slide on the space bar.
 - **Keyboard height, one-handed, digit row, swipe typing:** hold the comma key.
 - **Small keyboard:** the Mini key; the left key on it brings the full one back.
 - **Autocorrect:** Backspace right after a correction puts your word back and remembers it. To make it forget a word, hold that word above the keys and tap Forget.
-- **Dictation:** tap the Mic key, speak, tap Done. Your speech is turned into text on the phone.
+- **Dictation:** tap the Mic key, speak, tap Done. Your speech is turned into text on the phone. If it hears no speech, it types nothing.
 - The keyboard's settings are under Settings > Keyboard.
+
+## Talk to the agent: the audio button
+
+The round button at the edge of the screen (a thin pill when left alone).
+
+**It is off at first.** Until you switch it on, a tap on the round button opens a small box: speak, then choose what happens with the words
+(a phone command, a question to Claude, text for the app, or copy).
+
+**Switch it on:** Settings > System > Screen agent > **Audio button**. It needs Claude Code on the phone, signed in with your account. What you say
+goes to Claude and counts towards your plan. The same switch turns it off again; "Screen agent bubble" above it takes the round button away altogether.
+With the audio button on:
+
+- **Talk:** tap it, speak, tap again. Or hold it, speak, let go. The words go straight to Claude, in a window over the lower part of the screen; your app stays above it.
+  The microphone is open only while the button is red. The cross throws the words away.
+- **It decides what to do:** change something on the phone, answer, file feedback, or work on something longer. It is meant to ask before calls, messages, deleting, buying or
+  publishing. Claude's own permission questions come up in the window; answer them there. Words you speak meanwhile wait.
+- **The first time** it asks whether to trust its folder. Choose yes once, in the window; your words are kept until then.
+- **Bigger, smaller, away:** pull the strip up (or tap the arrow) for a full window, down to close. Closing doesn't stop the work. In the full window the microphone is at the bottom.
+- **A dot** on the button: there is an answer, or a question for you. **A ring:** it is working. You also get one silent notification.
+- **A new conversation** starts by itself an hour after the last use, or when you say "new topic". "Go on with what we had" brings the last one back.
+- **Move it:** drag it along the edge. **Hide it** until the next login: drag it onto the X at the bottom.
+- On a locked phone nothing is recorded or sent.
+
+## Video calls in the browser
+
+- **Zoom and others** work in Chromium and its web apps, with camera and microphone. The page asks for both the first time.
+- **Front camera first:** install `omamobile-browser-camera` once (`sudo pacman -S omamobile-browser-camera` in the terminal), then close Chromium and open it
+  again. The page's own button then turns the camera round. Without it a call starts with the back camera.
+- The phone gets warm in a long call.
 
 ## Lock and unlock
 
@@ -115,7 +151,7 @@ In the Camera app a volume key takes the photo. While an alarm rings, a volume k
 |---|---|
 | Frozen or black screen | unplug the cable, hold **Power and Volume Up** for 15 seconds |
 | It restarted by itself | unlock it and go on (OnePlus 7: your PIN first) |
-| No keyboard | double-tap the pill; restart if it stays away |
+| No keyboard | double-tap the pill, or pull down from the top and tap the Keyboard tile; restart if it stays away |
 | No sound at all, or no Bluetooth | restart |
 | Mobile data says connected but nothing loads | mobile data off, wait 10 seconds, on |
 | An app is stuck | close it and open it again |

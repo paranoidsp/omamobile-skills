@@ -183,7 +183,8 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <h3>Work that goes on with the window closed or the screen off</h3>
 <p>Only when that is the app's job (a recording, a long conversion), only after the person started it, and say so in <code>HANDOVER.md</code>. No root is needed.</p>
 <ul>
-<li>Run the work as the same program without a window (<code>&lt;name&gt; --work</code>), started as a unit of the user's: <code>systemd-run --user --collect --unit=&lt;name&gt;-work -- &lt;path&gt; --work</code>. It then lives on when the window closes. Where there is no <code>systemd-run</code> (tests, containers), <code>QProcess::startDetached</code>, with its output set to the null device so that nothing waits for it.</li>
+<li>Run the work as the same program without a window (<code>&lt;name&gt; --work</code>), started as a unit of the user's: <code>systemd-run --user --collect --unit=&lt;name&gt;-work -- &lt;path&gt; --work</code>. It then lives on when the window closes. Where there is no <code>systemd-run</code> (tests, containers), <code>QProcess::startDetached</code>.</li>
+<li><strong>Any process that outlives yours:</strong> <code>setStandardOutputFile(QProcess::nullDevice())</code> and the same for errors, then <code>startDetached()</code>. With its output inherited, <code>bin/test</code> waits for it and seems to hang.</li>
 <li>To keep the phone awake meanwhile, that process calls <code>Inhibit("sleep", "&lt;Name&gt;", "&lt;what&gt;", "block")</code> on <code>org.freedesktop.login1.Manager</code> (system bus) and keeps the returned file descriptor until the work is done.</li>
 <li>Show a notification while it runs, with a Stop button. On <code>SIGTERM</code> finish the file properly. The window asks the worker for its state through a <code>QLocalServer</code> socket.</li>
 </ul>
@@ -561,6 +562,8 @@ omamobile-voice toggle|cancel|snapshot</pre>
 <li>If nothing gets typed: verify a text field is focused and check <code>systemctl --user status voxtype</code>.</li>
 <li>If on-demand voice typing is enabled on the phone, <code>voxtype</code> showing <code>inactive</code> while idle is expected.</li>
 <li>Agent bubble settings/state: <code>agent.bubble</code>, <code>omamobile-bubble</code>, <code>~/.config/omamobile/bubble.json</code>.</li>
+<li>Audio button (one Claude Code session, off until the owner switches it on): <code>agent.audio_button</code>, <code>omamobile-agent status</code>. Never type into that session or answer its questions; it is the owner's conversation.</li>
+<li>A recording without speech types nothing; that is on purpose.</li>
 </ul>
 <h2 id="updates">Updates, going back, pinning, Waydroid</h2>
 <h3>Look (read-only)</h3>
