@@ -9,6 +9,7 @@ your own with the same name wins and is never overwritten.
 | `mobile-os-feedback` | Turns "feedback: ..." into an issue on GitHub, with the phone's details, after you've seen the text |
 | `omamobile-settings` | Reads and changes phone settings through `omamobile-set` (journaled, undoable, with rollback) |
 | `omamobile-phone` | Portable read-only diagnostics and safe troubleshooting for shell, keyboard, lock, sound, battery, camera, network and updates |
+| `omamobile-make-app` | Builds, tests and packages an app without a phone. Can be given to an agent alone: copy the folder `skills/omamobile-make-app` |
 
 `omamobile-settings` moved out of the `omamobile-settings` package (0.2.0-69) so all default skills ship from this
 low-risk text-only package.

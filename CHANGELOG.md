@@ -2,6 +2,10 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.3
+
+- New skill `omamobile-make-app`: an agent on any computer, without a phone, can build, test and package an app for Omamobile and hand over a Git repository.
+
 ## 0.3.2
 
 - **Manual** also shows what the agents on the phone know: a link under each chapter, and one page with all their instructions.

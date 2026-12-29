@@ -10,7 +10,7 @@ set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 fail() { echo "FAIL $*" >&2; exit 1; }
 
-expected=(mobile-os-feedback omamobile-phone omamobile-settings)
+expected=(mobile-os-feedback omamobile-make-app omamobile-phone omamobile-settings)
 for e in "${expected[@]}"; do
   [[ -d "$here/skills/$e" ]] || fail "missing expected skill: $e"
 done

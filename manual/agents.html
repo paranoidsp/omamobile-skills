@@ -23,7 +23,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <h1>What your agents know</h1>
 <p>The instructions the agents on this phone work from, word for word. You don't need them to use the phone.</p>
 <p><a href="index.html">Back to the manual</a></p>
-<nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
+<nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-make-app">Build an app for omamobile</a><a href="#phone">The phone, for someone who doesn't have one</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
 <h2 id="mobile-os-feedback">Mobile OS feedback</h2>
 <p>Modelled on Omarchy's <code>omarchy-contribute</code>. Everything goes to one place: issues on <code>paranoidsp/mobile-os</code>. Bugs, annoyances, slowness and ideas are all welcome; it doesn't have to be a proven bug. If it's clearly the fault of an app we only install, still file it and say so. Never file with another project from here.</p>
 <p>Keep it quick: the user may be typing on a phone. Ask at most one question, and only if you can't tell what happened. Don't start fixing the problem unless they ask.</p>
@@ -66,6 +66,118 @@ gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedbac
 <pre>f=~/.config/omamobile/github-credentials
 [ -r "$f" ] &amp;&amp; GH_TOKEN=$(sed -nE 's#^https://[^:]+:([^@]+)@github\.com$#\1#p' "$f") gh issue create ...</pre>
 <p>If that fails too, don't sign in and don't install anything. Save the text (first line <code># title</code>, second line <code>labels: feedback,bug</code>) as <code>~/.local/state/omamobile/feedback/&lt;date&gt;-&lt;short-name&gt;.md</code>, with the agreed picture next to it under the same name. Say that it's saved on the phone and not on GitHub yet. On the maintainers' own phones, saved feedback is collected and filed later; everyone else can file it once <code>gh</code> is signed in.</p>
+<h2 id="omamobile-make-app">Build an app for omamobile</h2>
+<p>omamobile is Omarchy on a phone: Arch Linux ARM (aarch64), Hyprland on Wayland, Qt 6, pacman packages. You build the app in its own Git repository, on any computer. You have no phone, and you don't need one: the maintainers build the arm package from your repository, try it on a phone and ship it.</p>
+<p><strong>You deliver:</strong> a Git repository with the source, passing tests, <code>packaging/PKGBUILD</code>, a filled-in <code>HANDOVER.md</code> and a tag <code>v&lt;version&gt;</code>. Nothing else: no built packages, no installer script, no package server.</p>
+<h3>Start</h3>
+<ol>
+<li>Settle the one job the app does. Ask only if that isn't clear. If a website already does it well, say so: omamobile can add a website as an app, with no package at all.</li>
+<li>You need Arch Linux, or its container: <code>docker run -it -v "$PWD":/app -w /app archlinux</code>. Install <code>pacman -Syu --needed base-devel git cmake python qt6-base qt6-declarative qt6-svg qt6-wayland ttf-liberation</code>. Work as an ordinary user, because <code>makepkg</code> refuses root. Another distribution may do for writing, if its Qt is 6.8 or newer; the package check still needs Arch.</li>
+<li>Pick a short lowercase name (<code>tally</code>). It is the program, the package, the icon, the <code>.desktop</code> file and the window's app id, all the same. Check that Arch has no package of that name (<code>pacman -Si &lt;name&gt;</code>).</li>
+<li>In a new, empty folder run <code>python3 &lt;this skill&gt;/scaffold.py &lt;name&gt; "&lt;Display Name&gt;"</code>. It writes a small working app and runs its tests. Change it one piece at a time and keep <code>bin/test</code> passing.</li>
+<li>Read <code>phone.md</code> (beside this file) before you design a screen. It has the sizes, the gestures and what the phone does differently.</li>
+</ol>
+<h3>Commands in the new project</h3>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>bin/build</code></td><td>builds into <code>build/</code></td></tr>
+<tr><td><code>bin/test</code></td><td>builds and runs all tests, without a display</td></tr>
+<tr><td><code>bin/look</code></td><td>draws the app at every phone size, dark and light, into <code>build/look/*.png</code></td></tr>
+<tr><td><code>bin/look --tap settingsButton</code></td><td>the same after pressing the button with that <code>objectName</code>; several names in order, separated by commas</td></tr>
+<tr><td><code>bin/package</code></td><td>builds the pacman package from the last commit, runs its tests, lists what is in it</td></tr>
+</table>
+<h3>How the app is made</h3>
+<ul>
+<li><strong>C++ does the work, QML does the screen.</strong> State and actions live in <code>src/backend.*</code>; QML shows properties that have a <code>NOTIFY</code> signal. Anything slow runs off the GUI thread or as an asynchronous <code>QProcess</code>.</li>
+<li><strong>Colours, corners and language come from the system.</strong> Use <code>theme.background</code>, <code>theme.foreground</code>, <code>theme.accent</code>, <code>theme.accentForeground</code> (text on the accent), <code>theme.colors.&lt;name&gt;</code> and <code>theme.radius</code>. Never a fixed colour. Themes can be light. Every visible text is <code>qsTr("...")</code> and stands in <code>src/i18n/en.json</code>; a test fails if one is missing.</li>
+<li><strong>Keep <code>src/theme.*</code> and <code>src/translator.*</code> as they are.</strong> They are the same in every Omarchy app.</li>
+<li><strong>The user's data</strong> goes into <code>QStandardPaths::AppDataLocation</code>, settings into <code>AppConfigLocation</code>. Save with <code>QSaveFile</code>. Ask before deleting, or offer Undo.</li>
+<li><strong>Say what is wrong</strong> on the screen when something is missing or fails: no network, no permission, a broken file.</li>
+<li><strong>Another toolkit</strong> only with a good reason, for example an existing GTK 4 app that already fits a narrow screen. Say why in <code>HANDOVER.md</code>. The rules in <code>phone.md</code> and the packaging stay the same. No Electron, no Flatpak, no Android code.</li>
+</ul>
+<h3>Rules that decide whether it ships</h3>
+<ul>
+<li><strong>Dependencies come from Arch's <code>core</code> and <code>extra</code>,</strong> and must exist on aarch64: look on https://archlinuxarm.org/packages. Nothing from the AUR, no downloads while building except pinned, checksummed sources, no ready-made binaries.</li>
+<li><strong>No processor-specific code:</strong> no SSE or AVX without a plain version, no <code>-march=native</code>, no assumption that <code>char</code> is signed (on arm it isn't).</li>
+<li><strong>No root, no <code>sudo</code>, no setuid,</strong> no system service, no install script in the package, no changes to the user's Omarchy or Hyprland settings. If the job can't be done without one, write what you need in <code>HANDOVER.md</code> and stop there.</li>
+<li><strong>Private by default:</strong> no telemetry, no accounts, no Google services, no self-update. List every network address the app talks to. Never put a key, password, token or personal data in the repository, a test, a screenshot or a log.</li>
+<li><strong>Kind to the battery:</strong> no polling, no animation that runs forever, nothing left running after the window closes.</li>
+<li><strong>A licence</strong> that lets others ship it, and the attribution of everything you copied.</li>
+</ul>
+<h3>Check</h3>
+<p>After each change: <code>bin/test</code>. After each change to a screen: <code>bin/look</code>, then <strong>open the pictures and look at them</strong>. Tests can't see an ugly or cut-off layout. Look at the smallest one (<code>450x900</code>), the ones with the keyboard up (<code>-keyboard</code>), landscape, and light as well as dark; then every page and dialog with <code>--tap</code>.</p>
+<p>The starter's tests hold every screen to the phone's rules: nothing wider than the window, every button at least 56 × 56, the main button still visible with the keyboard up, Back works, no QML warning. A Material control with a shadow (<code>Button</code>, <code>Dialog</code>, <code>Pane</code>) loses its background in <code>bin/look</code>: use <code>TapButton.qml</code>, or give it a plain <code>Rectangle</code> as background. If a page doesn't load, <code>/usr/lib/qt6/bin/qmllint --unqualified disable src/*.qml</code> says why. <strong>Add each new page to the list <code>pages</code> in the test.</strong> Never loosen a test to get it to pass.</p>
+<h3>Hand over</h3>
+<ol>
+<li>Write <code>README.md</code> (what it does, one screenshot with made-up content) and fill in <code>HANDOVER.md</code>: every line, and plainly what you couldn't check.</li>
+<li>Set the version in <code>CMakeLists.txt</code> and <code>packaging/PKGBUILD</code> (a test compares them) and <code>depends</code> to what the program needs when it runs. <code>bin/package</code> prints the libraries it links to.</li>
+<li>Commit, then <code>bin/test</code> and <code>bin/package</code> from a clean checkout. Both must pass.</li>
+<li>Tag <code>v&lt;version&gt;</code> and push the branch and the tag. If you have no place to push to, leave the repository as it is and say where it is.</li>
+<li>Report: repository, tag, commit, what it does, test result, open points. <strong>Say that it hasn't run on a phone.</strong> Never write that it works on one.</li>
+</ol>
+<p>For a change after that: fix it with a test, raise the version, new tag. Never move a tag that was handed over.</p>
+<h2 id="phone">The phone, for someone who doesn't have one</h2>
+<p>Sizes are logical pixels, the ones QML uses. Measured on a OnePlus 7 on 2026-12-29 unless marked "worked out".</p>
+<h3>Room for the app</h3>
+<table>
+<tr><th></th><th>OnePlus 7</th><th>OnePlus 7T</th></tr>
+<tr><td>Panel, scale</td><td>1080 × 2340, 2.25</td><td>1080 × 2400, 2.4</td></tr>
+<tr><td>Whole screen</td><td>480 × 1040</td><td>450 × 1000</td></tr>
+<tr><td><strong>Your window</strong></td><td><strong>480 × 940</strong> (worked out)</td><td><strong>450 × 900</strong> (worked out)</td></tr>
+<tr><td><strong>With the keyboard up</strong></td><td><strong>480 × 581</strong></td><td>about 450 × 540 (worked out)</td></tr>
+<tr><td>Landscape</td><td>about 1040 × 380 (worked out)</td><td>about 1000 × 350 (worked out)</td></tr>
+</table>
+<ul>
+<li>The status bar takes 44 at the top, the Home strip 56 at the bottom, the keyboard 359. The system keeps these free: <strong>you never add room for them</strong>, and nothing of yours is covered.</li>
+<li>The window is always maximised. You can't choose its size, place it or open a second one beside it. Set no minimum size above 320 × 300, or part of the window falls off the screen.</li>
+<li>When the keyboard comes, <strong>the window gets shorter</strong>. Content must scroll, and the field being typed in must stay in view. The person can choose taller keys, so less than 581 can be left.</li>
+<li>Phones differ in size and scale. Use layouts, not fixed positions.</li>
+</ul>
+<h3>Touch</h3>
+<ul>
+<li><strong>Anything to tap is at least 56 × 56,</strong> also when its picture is small. 8 or more between two targets.</li>
+<li>No hover, no right click, no tooltips. What a long press does must also be reachable another way.</li>
+<li><strong>The outer 14 on the left and right belong to the system's Back gesture.</strong> No button or slider may need them, and no sideways swipe may start there. Keep content 16 from the sides.</li>
+<li>A swipe up from the bottom goes Home; a pull from the top opens quick settings.</li>
+<li>The most used action goes in the lower half, where the thumb is. Dangerous ones don't sit beside it.</li>
+<li>Text 16 or larger, small notes 14, with a contrast of 4.5:1. A <code>ListView</code> for anything that can grow; it scrolls in one direction.</li>
+<li>Show within 0.1 s that a tap arrived. Anything over a second shows what it is doing, and can be stopped.</li>
+</ul>
+<h3>Back</h3>
+<p>A swipe in from a side edge reaches the app as the <strong>Escape</strong> key. So:</p>
+<ul>
+<li>Escape closes the open dialog or menu, else goes one page back.</li>
+<li>On the first page Escape does nothing. It never quits the app and never throws work away.</li>
+<li>Pages also have a visible Back button at the top left.</li>
+</ul>
+<p>There is no Quit button: people close an app from the overview. <strong>It can be closed at any moment</strong>, so save as things change, not on exit, and open again where the person was.</p>
+<h3>Keyboard and text</h3>
+<ul>
+<li>The on-screen keyboard comes by itself when a normal text field gets the focus (<code>TextField</code>, <code>TextArea</code>), and goes when it loses it. Don't draw your own, don't start with the keyboard up unless typing is the app's job.</li>
+<li>Say what a field is for: <code>inputMethodHints: Qt.ImhDigitsOnly</code>, <code>Qt.ImhUrlCharactersOnly</code>, <code>Qt.ImhEmailCharactersOnly</code>, <code>Qt.ImhNoPredictiveText</code>. Passwords: <code>echoMode: TextInput.Password</code> with <code>Qt.ImhSensitiveData</code>.</li>
+<li>The keyboard corrects words by erasing and retyping. Don't change or format the text while someone types; do that when the field loses the focus.</li>
+<li>Nothing may depend on Ctrl, Alt, Tab, function or arrow keys. Shortcuts are welcome as an extra: a phone can have a keyboard attached.</li>
+</ul>
+<h3>Sleep, battery, speed</h3>
+<ul>
+<li>With the screen off the phone sleeps and <strong>your program stands still</strong>; timers don't fire. After waking, compare clock times instead of counting ticks. An app that must wake the phone (an alarm) needs help from the system: write it in <code>HANDOVER.md</code>.</li>
+<li>Pause work when <code>Qt.application.state !== Qt.ApplicationActive</code>. Playing sound is the exception.</li>
+<li>The processor is from 2019 and shares its memory with everything else. Aim for a window within a second and under 200 MB. Load pictures at the size shown (<code>sourceSize</code>), lists piece by piece. No blur or large shadows.</li>
+<li>The network comes and goes and may cost money. Work offline as far as you can, use a timeout, keep what was loaded, try again when asked.</li>
+</ul>
+<h3>What the system offers</h3>
+<table>
+<tr><th>Need</th><th>Use</th></tr>
+<tr><td>Choose or save a file</td><td>the desktop portal (<code>org.freedesktop.portal.FileChooser</code>) over D-Bus; never <code>QFileDialog</code></td></tr>
+<tr><td>Open a link or a file elsewhere</td><td><code>Qt.openUrlExternally(url)</code></td></tr>
+<tr><td>Notification</td><td><code>org.freedesktop.Notifications</code> over D-Bus; only for what the person asked for</td></tr>
+<tr><td>Sound</td><td>Qt Multimedia (<code>qt6-multimedia</code>), through PipeWire; the volume keys then work</td></tr>
+<tr><td>Video work</td><td><code>ffmpeg</code> with <code>QProcess</code></td></tr>
+<tr><td>Secrets</td><td>the Secret Service (<code>libsecret</code>), never a plain file</td></tr>
+</table>
+<p><strong>Not to be assumed:</strong> camera, microphone, location, calls, texts, contacts, Bluetooth, fingerprint, vibration, tilt. Each needs a trial on a phone. Put it behind a small C++ interface with a stand-in for the tests, handle "not there", and list it in <code>HANDOVER.md</code>.</p>
+<h3>What is installed (December 2026)</h3>
+<p>Rolling release: Qt 6.12, GTK 4.24, libadwaita 1.10, Python 3.14, SQLite 3.55, FFmpeg 9.1, glibc 2.43. Fonts: Noto (with CJK and emoji), Liberation, JetBrains Mono Nerd. Don't bring your own fonts.</p>
 <h2 id="omamobile-phone">Troubleshooting an Omamobile phone</h2>
 <p>Omamobile runs Arch Linux ARM (<code>pacman</code>) with Omarchy's Quickshell desktop on Hyprland, extended with touch-friendly <code>omamobile-*</code> packages. The user may be typing on a phone screen: keep answers short and ask at most one question at a time.</p>
 <ul>
