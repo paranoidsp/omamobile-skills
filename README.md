@@ -13,6 +13,11 @@ your own with the same name wins and is never overwritten.
 `omamobile-settings` moved out of the `omamobile-settings` package (0.2.0-69) so all default skills ship from this
 low-risk text-only package.
 
+## The owner's manual
+
+`manual/MANUAL.md` becomes `manual/index.html` (`manual/render.py`, checked by `test/all`) and the app **Manual**, which opens the page
+in the browser without internet. It is a copy: change the text where the releases are kept, then copy it here with each release.
+
 **Add a skill:** one folder in `skills/` with a `SKILL.md` (`name` = folder name, `description`), a row here, a new
 number in `version`, an entry in `CHANGELOG.md`, then `test/all`. Text only: nothing here may run as root, so updates
 stay low risk. No private details in a skill.

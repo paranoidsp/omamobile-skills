@@ -32,7 +32,10 @@ done
 
 [[ -z $(find "$here/skills" ! -type f ! -type d) ]] || fail "links or special files in skills/"
 
-python3 - "$here/skills" <<'PY'
+python3 "$here/manual/render.py" "$here/manual/MANUAL.md" | diff -q - "$here/manual/index.html" >/dev/null ||
+  fail "manual/index.html is stale: manual/render.py manual/MANUAL.md > manual/index.html"
+
+python3 - "$here/skills" "$here/manual" <<'PY'
 import os, re, sys
 
 skills_dir = sys.argv[1]
@@ -62,10 +65,12 @@ else:
 link_re = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)")
 errors = []
 
-for root, _, files in os.walk(skills_dir):
+for root, _, files in [*os.walk(skills_dir), *os.walk(sys.argv[2])]:
     for fn in sorted(files):
         path = os.path.join(root, fn)
         rel = os.path.relpath(path, skills_dir)
+        if fn.endswith(".pyc"):
+            continue
         skill = rel.split(os.sep, 1)[0]
         text = open(path, encoding="utf-8").read()
         for pat, why in global_forbidden + (non_feedback if skill != "mobile-os-feedback" else []):
