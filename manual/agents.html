@@ -538,6 +538,8 @@ omamobile-voice toggle|cancel|snapshot</pre>
 <li>If nothing gets typed: verify a text field is focused and check <code>systemctl --user status voxtype</code>.</li>
 <li>If on-demand voice typing is enabled on the phone, <code>voxtype</code> showing <code>inactive</code> while idle is expected.</li>
 <li>Agent bubble settings/state: <code>agent.bubble</code>, <code>omamobile-bubble</code>, <code>~/.config/omamobile/bubble.json</code>.</li>
+<li>Audio button (one Claude Code session, off until the owner switches it on): <code>agent.audio_button</code>, <code>omamobile-agent status</code>. Never type into that session or answer its questions; it is the owner's conversation.</li>
+<li>A recording without speech types nothing; that is on purpose.</li>
 </ul>
 <h2 id="updates">Updates, going back, pinning, Waydroid</h2>
 <h3>Look (read-only)</h3>

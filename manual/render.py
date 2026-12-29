@@ -13,7 +13,8 @@ import sys
 # A chapter of the manual and the agents' page on the same subject. One subject, two readers: what the owner does stands
 # in the manual, how to look inside and repair stands in the skill.
 AGENTS = {
-    "get-around": "shell", "sound-volume-and-the-slider": "sound", "type-and-dictate": "keyboard", "lock-and-unlock": "lock",
+    "get-around": "shell", "sound-volume-and-the-slider": "sound", "type-and-dictate": "keyboard", "talk-to-the-agent-the-audio-button": "sound",
+    "lock-and-unlock": "lock",
     "battery-and-sleep": "battery", "updates": "updates", "go-back-after-a-bad-update": "updates",
     "settings-you-might-look-for": "omamobile-settings", "network": "network", "if-something-goes-wrong": "omamobile-phone",
 }
