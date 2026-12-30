@@ -2,6 +2,10 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.8
+
+- The manual is true for v1.5.8: call volume, Esc on the ?123 view, Google Meet links, what to do if a new kernel stays dark, and what going back keeps.
+
 ## 0.3.6
 
 - The app-building skill is corrected after its first real app: sound that obeys the media volume, pictures that don't hang on background work, dark dialogs, packaging before a repository is published, and new notes on background work, the microphone, notification buttons, sharing and long lists.

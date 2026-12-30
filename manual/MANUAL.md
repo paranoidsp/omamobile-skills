@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-30
+updated: 2026-12-30 17:30:00
 ---
 
 # Your phone: owner's manual
@@ -39,6 +39,7 @@ In the Camera app a volume key takes the photo. While an alarm rings, a volume k
 - **Volume box:** press a volume key. One upright slider appears beside the keys, for one sound: the call's volume in a call, the ringtone's while a call rings, otherwise what is playing (Media when nothing is). The keys and your finger move it. The button above it changes between ring, vibrate and silent; the one below opens all four volumes and Sound settings (not on the lock screen). It goes away after 3 seconds or when you touch beside it.
 - **Four volumes:** Media, Calls, Ringtone & notifications, Alarms.
 - The volume slider in the pull-down moves the call's volume during a call.
+- **In a call (from v1.5.8):** on a OnePlus 7T each press of a volume key changes the voice clearly, on the earpiece and the loudspeaker. The level you had set sounds as before, so its number is higher now. With a Bluetooth headset the keys and the slider change the headset's own volume.
 - **Notifications** have two short sounds of their own, quieter than the ringtone.
 - **Do not disturb** (the Silence tile) stops banners and notification sounds. It does not stop alarms.
 - **Alarms** ring when the slider is at ring. At vibrate and silent they do what you chose in Settings > Sound & Haptics (at first: ring out loud on vibrate, stay off on silent).
@@ -49,7 +50,7 @@ In the Camera app a volume key takes the photo. While an alarm rings, a volume k
 - **Special signs:** hold a letter (hold **d** for $). In the terminal there is an extra row above the letters; slide sideways from a key for more.
 - **Bring the keyboard up on any screen** (from v1.5.7): pull down from the top edge and tap the Keyboard tile, also over a video or a full-screen browser. It stays until you hide it or go to another app.
   The tile was put into the first row for you once; move or remove it as you like.
-- **Escape:** Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key.
+- **Escape:** Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key, and (from v1.5.8) the text keyboard has one on its ?123 view, where the letters have Mic. Password and number fields don't.
 - **Move the cursor:** slide on the space bar.
 - **Keyboard height, one-handed, digit row, swipe typing:** hold the comma key.
 - **Small keyboard:** the Mini key; the left key on it brings the full one back.
@@ -84,6 +85,7 @@ With the audio button on:
 - **Zoom and others** work in Chromium and its web apps, with camera and microphone. The page asks for both the first time.
 - **Front camera first:** install `omamobile-browser-camera` once (`sudo pacman -S omamobile-browser-camera` in the terminal), then close Chromium and open it
   again. The page's own button then turns the camera round. Without it a call starts with the back camera.
+- **Google Meet** (from v1.5.8): with `omamobile-browser-camera` installed, a Meet link opens Meet in the browser instead of sending you to the Play Store.
 - The phone gets warm in a long call.
 
 ## Lock and unlock
@@ -111,6 +113,7 @@ With the audio button on:
 
 - **Small updates** install by themselves, without a restart (Settings > "Install small updates automatically").
 - **Larger updates** wait for you: a notification offers "Install now", or use the Omarchy menu > Update > Omarchy. Unlock the phone first and don't be in a call. Some need a restart; choose a good moment.
+- **A new kernel:** before the phone restarts, the update says what to do if the screen then stays dark for 3 minutes: hold Power and Volume Up for 15 seconds. Still dark: don't wipe anything, get a computer.
 - After a restart an update checks the phone. If the phone comes back broken, the update **undoes itself** and restarts once.
 
 ## Go back after a bad update
@@ -120,6 +123,7 @@ With the audio button on:
 
 - **OnePlus 7T: this also takes your files back** to that moment: photos, messages, app data and Android's files saved since are lost. **Copy what is new somewhere else first**, or ask for help.
 - **OnePlus 7:** your files stay; only the system goes back.
+- **With `omamobile-sm8150-snapshot` 0.1.4 or newer** your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.
 
 ## Android apps and Novels
 

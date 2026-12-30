@@ -56,6 +56,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li><strong>Volume box:</strong> press a volume key. One upright slider appears beside the keys, for one sound: the call's volume in a call, the ringtone's while a call rings, otherwise what is playing (Media when nothing is). The keys and your finger move it. The button above it changes between ring, vibrate and silent; the one below opens all four volumes and Sound settings (not on the lock screen). It goes away after 3 seconds or when you touch beside it.</li>
 <li><strong>Four volumes:</strong> Media, Calls, Ringtone &amp; notifications, Alarms.</li>
 <li>The volume slider in the pull-down moves the call's volume during a call.</li>
+<li><strong>In a call (from v1.5.8):</strong> on a OnePlus 7T each press of a volume key changes the voice clearly, on the earpiece and the loudspeaker. The level you had set sounds as before, so its number is higher now. With a Bluetooth headset the keys and the slider change the headset's own volume.</li>
 <li><strong>Notifications</strong> have two short sounds of their own, quieter than the ringtone.</li>
 <li><strong>Do not disturb</strong> (the Silence tile) stops banners and notification sounds. It does not stop alarms.</li>
 <li><strong>Alarms</strong> ring when the slider is at ring. At vibrate and silent they do what you chose in Settings &gt; Sound &amp; Haptics (at first: ring out loud on vibrate, stay off on silent).</li>
@@ -66,7 +67,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <ul>
 <li><strong>Special signs:</strong> hold a letter (hold <strong>d</strong> for $). In the terminal there is an extra row above the letters; slide sideways from a key for more.</li>
 <li><strong>Bring the keyboard up on any screen</strong> (from v1.5.7): pull down from the top edge and tap the Keyboard tile, also over a video or a full-screen browser. It stays until you hide it or go to another app.<br>The tile was put into the first row for you once; move or remove it as you like.</li>
-<li><strong>Escape:</strong> Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key.</li>
+<li><strong>Escape:</strong> Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key, and (from v1.5.8) the text keyboard has one on its ?123 view, where the letters have Mic. Password and number fields don't.</li>
 <li><strong>Move the cursor:</strong> slide on the space bar.</li>
 <li><strong>Keyboard height, one-handed, digit row, swipe typing:</strong> hold the comma key.</li>
 <li><strong>Small keyboard:</strong> the Mini key; the left key on it brings the full one back.</li>
@@ -97,6 +98,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <ul>
 <li><strong>Zoom and others</strong> work in Chromium and its web apps, with camera and microphone. The page asks for both the first time.</li>
 <li><strong>Front camera first:</strong> install <code>omamobile-browser-camera</code> once (<code>sudo pacman -S omamobile-browser-camera</code> in the terminal), then close Chromium and open it<br>again. The page's own button then turns the camera round. Without it a call starts with the back camera.</li>
+<li><strong>Google Meet</strong> (from v1.5.8): with <code>omamobile-browser-camera</code> installed, a Meet link opens Meet in the browser instead of sending you to the Play Store.</li>
 <li>The phone gets warm in a long call.</li>
 </ul>
 <h2 id="lock-and-unlock">Lock and unlock</h2>
@@ -125,6 +127,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <ul>
 <li><strong>Small updates</strong> install by themselves, without a restart (Settings &gt; "Install small updates automatically").</li>
 <li><strong>Larger updates</strong> wait for you: a notification offers "Install now", or use the Omarchy menu &gt; Update &gt; Omarchy. Unlock the phone first and don't be in a call. Some need a restart; choose a good moment.</li>
+<li><strong>A new kernel:</strong> before the phone restarts, the update says what to do if the screen then stays dark for 3 minutes: hold Power and Volume Up for 15 seconds. Still dark: don't wipe anything, get a computer.</li>
 <li>After a restart an update checks the phone. If the phone comes back broken, the update <strong>undoes itself</strong> and restarts once.</li>
 </ul>
 <p class="more"><a href="agents.html#updates">What your agents know about this</a></p>
@@ -136,6 +139,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <ul>
 <li><strong>OnePlus 7T: this also takes your files back</strong> to that moment: photos, messages, app data and Android's files saved since are lost. <strong>Copy what is new somewhere else first</strong>, or ask for help.</li>
 <li><strong>OnePlus 7:</strong> your files stay; only the system goes back.</li>
+<li><strong>With <code>omamobile-sm8150-snapshot</code> 0.1.4 or newer</strong> your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.</li>
 </ul>
 <p class="more"><a href="agents.html#updates">What your agents know about this</a></p>
 <h2 id="android-apps-and-novels">Android apps and Novels</h2>
