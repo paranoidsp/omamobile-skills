@@ -2,6 +2,10 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.9
+
+- The manual is true for v1.5.9: how to switch to the new kernel and back, and what happens when the modem crashes.
+
 ## 0.3.8
 
 - The manual is true for v1.5.8: call volume, Esc on the ?123 view, Google Meet links, what to do if a new kernel stays dark, and what going back keeps.

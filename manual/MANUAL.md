@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-30 17:30:00
+updated: 2026-12-31 11:40:00
 ---
 
 # Your phone: owner's manual
@@ -114,6 +114,8 @@ With the audio button on:
 - **Small updates** install by themselves, without a restart (Settings > "Install small updates automatically").
 - **Larger updates** wait for you: a notification offers "Install now", or use the Omarchy menu > Update > Omarchy. Unlock the phone first and don't be in a call. Some need a restart; choose a good moment.
 - **A new kernel:** before the phone restarts, the update says what to do if the screen then stays dark for 3 minutes: hold Power and Volume Up for 15 seconds. Still dark: don't wipe anything, get a computer.
+- **A new kernel does not start by itself.** After the update the phone still runs the old one. To switch, in a terminal: `sudo omamobile-sm8150-boot-update write --force`, wait for "read back OK", then restart. Stay near the phone for that restart, with a charged battery.
+- **A new kernel that starts but misbehaves** (sound, Wi-Fi, calls): `sudo omamobile-sm8150-update kernel-previous`, then restart. It puts back only the kernel, not your files or apps. With `--dry-run` it only says what it would do.
 - After a restart an update checks the phone. If the phone comes back broken, the update **undoes itself** and restarts once.
 
 ## Go back after a bad update
@@ -150,6 +152,8 @@ With the audio button on:
 - Calls, texts and mobile data need a SIM that works in this phone.
 
 ## If something goes wrong
+
+- **Calls, mobile data and Wi-Fi all gone at once:** the modem crashed. The phone restarts the modem by itself within about a minute; if that does not help, it restarts.
 
 | What you see | What to do |
 |---|---|
