@@ -2,7 +2,7 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
-## 0.3.10
+## 0.3.11
 
 - Feedback goes to the repository the phone is set up for (`/etc/omamobile/feedback.conf`), and nowhere if none is named.
 - The manual says how to switch on remote login, which is off on a new phone.
