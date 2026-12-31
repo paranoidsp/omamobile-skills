@@ -4,6 +4,7 @@ What changes for someone using the phone, newest first. A version is what `pacma
 
 ## 0.3.11
 
+- Going back after a bad update leaves your files alone on the OnePlus 7T too; the manual said otherwise.
 - Feedback goes to the repository the phone is set up for (`/etc/omamobile/feedback.conf`), and nowhere if none is named.
 - The manual says how to switch on remote login, which is off on a new phone.
 

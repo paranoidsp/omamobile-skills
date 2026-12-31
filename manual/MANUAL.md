@@ -9,7 +9,6 @@ For the OnePlus 7 and OnePlus 7T running Omamobile (Arch Linux with the Omarchy 
 ## Before you rely on it
 
 - **Emergency calls are untested.** Don't count on this phone for one. Keep another way to call for help.
-- **On the OnePlus 7T, "Previous snapshot" also takes back your files.** See "Go back after a bad update".
 - The alert slider at **the bottom means silent**. Check where yours stands.
 
 ## Get around
@@ -123,8 +122,7 @@ With the audio button on:
 1. Hold Power, then System > **Previous snapshot**. (The row shows only when there is something to go back to.)
 2. Type your password. The phone restarts as it was before the last update.
 
-- **OnePlus 7T: this also takes your files back** to that moment: photos, messages, app data and Android's files saved since are lost. **Copy what is new somewhere else first**, or ask for help.
-- **OnePlus 7:** your files stay; only the system goes back.
+- **Your files stay**, on both phones: photos, messages and app data. Only the system goes back.
 - **With `omamobile-sm8150-snapshot` 0.1.4 or newer** your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.
 
 ## Android apps and Novels
