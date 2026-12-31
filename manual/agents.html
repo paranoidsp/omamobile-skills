@@ -25,7 +25,9 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <p><a href="index.html">Back to the manual</a></p>
 <nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-make-app">Build an app for omamobile</a><a href="#phone">The phone, for someone who doesn't have one</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
 <h2 id="mobile-os-feedback">Mobile OS feedback</h2>
-<p>Modelled on Omarchy's <code>omarchy-contribute</code>. Everything goes to one place: issues on <code>paranoidsp/mobile-os</code>. Bugs, annoyances, slowness and ideas are all welcome; it doesn't have to be a proven bug. If it's clearly the fault of an app we only install, still file it and say so. Never file with another project from here.</p>
+<p>Modelled on Omarchy's <code>omarchy-contribute</code>. Everything goes to one place: issues on the repository named in <code>/etc/omamobile/feedback.conf</code>.</p>
+<pre>REPO=$(sed -n 's/^REPO=//p' /etc/omamobile/feedback.conf 2&gt;/dev/null)</pre>
+<p>No file, or <code>REPO</code> empty: nobody has set up a place for feedback. Don't pick one yourself. Gather and show the text as below, save it as under "<code>gh</code> isn't signed in?", and say that the owner can name a repository of theirs in that file. Bugs, annoyances, slowness and ideas are all welcome; it doesn't have to be a proven bug. If it's clearly the fault of an app we only install, still file it and say so. Never file with another project from here.</p>
 <p>Keep it quick: the user may be typing on a phone. Ask at most one question, and only if you can't tell what happened. Don't start fixing the problem unless they ask.</p>
 <h3>1. Gather</h3>
 <p>Read only, no sudo. Skip what doesn't exist on this machine.</p>
@@ -36,10 +38,10 @@ systemctl --failed --no-legend; systemctl --user --failed --no-legend
 coredumpctl list --since -1h --no-pager 2&gt;/dev/null | tail -5</pre>
 <p>Only if it helps, look at the log of the part concerned around the time it happened (<code>journalctl --user -u UNIT --since ...</code>) and quote the few lines that matter, never a whole log. On a computer instead of the phone, ask which phone it was if that isn't clear, and leave its details out if you can't reach it.</p>
 <p><strong>Screenshot:</strong> for something visible, offer one: <code>grim /tmp/feedback.png</code>, or the newest in <code>~/Pictures/Screenshots</code>. Look at it yourself first. Attach it only if the user agrees to that picture.</p>
-<p><strong>Leave out:</strong> passwords, tokens, phone numbers, message text, contacts, Wi-Fi names, IP and MAC addresses, location, IMEI, file names from home. Replace with <code>[removed]</code>. The repo is private today and may become public.</p>
+<p><strong>Leave out:</strong> passwords, tokens, phone numbers, message text, contacts, Wi-Fi names, IP and MAC addresses, location, IMEI, file names from home. Replace with <code>[removed]</code>. The repository may be public, now or later.</p>
 <h3>2. Look for the same thing</h3>
-<pre>gh issue list -R paranoidsp/mobile-os --state all --search "&lt;distinctive words&gt;"
-gh issue view &lt;number&gt; -R paranoidsp/mobile-os --comments</pre>
+<pre>gh issue list -R "$REPO" --state all --search "&lt;distinctive words&gt;"
+gh issue view &lt;number&gt; -R "$REPO" --comments</pre>
 <ul>
 <li>Same problem, open: comment there, if you have something new (when, how often, another trigger).</li>
 <li>Same problem, closed, and the phone runs the release with the fix: it came back. File a new issue and link the old one.</li>
@@ -58,9 +60,9 @@ Filed by &lt;model&gt; via &lt;harness&gt;.</pre>
 <p>Write in the user's own words where you can. Use your real model and harness name.</p>
 <h3>4. File</h3>
 <p>Write the text to a file first (quotes and backticks break on a command line):</p>
-<pre>gh issue create -R paranoidsp/mobile-os --title "..." --body-file /tmp/feedback.md --label feedback,bug [--attach '/tmp/feedback.png#What it shows']
-gh issue comment &lt;number&gt; -R paranoidsp/mobile-os --body-file /tmp/feedback.md</pre>
-<p>Labels: <code>feedback</code> always, plus <code>bug</code> or <code>enhancement</code>. Add <strong><code>fix-now</code></strong> only if the user says it should be fixed immediately. Without it, open issues are looked at every six hours. Never write the at-sign in front of claude yourself: that is how the owner asks for an immediate fix.</p>
+<pre>gh issue create -R "$REPO" --title "..." --body-file /tmp/feedback.md --label feedback,bug [--attach '/tmp/feedback.png#What it shows']
+gh issue comment &lt;number&gt; -R "$REPO" --body-file /tmp/feedback.md</pre>
+<p>Labels: <code>feedback</code> always, plus <code>bug</code> or <code>enhancement</code>. Add <strong><code>fix-now</code></strong> only if the user says it should be fixed immediately. Without it, it waits its turn. Never write the at-sign in front of claude yourself: that is how the owner asks for an immediate fix.</p>
 <p>End with the link.</p>
 <p><strong><code>gh</code> isn't signed in?</strong> On a phone, its own GitHub token may be there. Use it for this one command, without printing it:</p>
 <pre>f=~/.config/omamobile/github-credentials

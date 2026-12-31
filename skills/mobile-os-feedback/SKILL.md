@@ -1,12 +1,19 @@
 ---
 name: mobile-os-feedback
 description: >
-  Send feedback about Mobile OS (omamobile on the OnePlus phones) as an issue on paranoidsp/mobile-os: a bug, an annoyance, something slow, or an idea. Gathers the phone's details and an optional screenshot, looks for an existing issue, shows the text, and files or comments with gh after a yes. Triggers: feedback, report this, this annoys me, report a bug, file an issue, suggest a feature, "the phone did X", "fix this now" about the phone's system.
+  Send feedback about Mobile OS (omamobile on the OnePlus phones) as an issue on the repository this phone is set up for: a bug, an annoyance, something slow, or an idea. Gathers the phone's details and an optional screenshot, looks for an existing issue, shows the text, and files or comments with gh after a yes. Triggers: feedback, report this, this annoys me, report a bug, file an issue, suggest a feature, "the phone did X", "fix this now" about the phone's system.
 ---
 
 # Mobile OS feedback
 
-Modelled on Omarchy's `omarchy-contribute`. Everything goes to one place: issues on `paranoidsp/mobile-os`.
+Modelled on Omarchy's `omarchy-contribute`. Everything goes to one place: issues on the repository named in `/etc/omamobile/feedback.conf`.
+
+```bash
+REPO=$(sed -n 's/^REPO=//p' /etc/omamobile/feedback.conf 2>/dev/null)
+```
+
+No file, or `REPO` empty: nobody has set up a place for feedback. Don't pick one yourself. Gather and show the text
+as below, save it as under "`gh` isn't signed in?", and say that the owner can name a repository of theirs in that file.
 Bugs, annoyances, slowness and ideas are all welcome; it doesn't have to be a proven bug. If it's clearly the
 fault of an app we only install, still file it and say so. Never file with another project from here.
 
@@ -33,13 +40,13 @@ On a computer instead of the phone, ask which phone it was if that isn't clear, 
 `~/Pictures/Screenshots`. Look at it yourself first. Attach it only if the user agrees to that picture.
 
 **Leave out:** passwords, tokens, phone numbers, message text, contacts, Wi-Fi names, IP and MAC addresses,
-location, IMEI, file names from home. Replace with `[removed]`. The repo is private today and may become public.
+location, IMEI, file names from home. Replace with `[removed]`. The repository may be public, now or later.
 
 ## 2. Look for the same thing
 
 ```bash
-gh issue list -R paranoidsp/mobile-os --state all --search "<distinctive words>"
-gh issue view <number> -R paranoidsp/mobile-os --comments
+gh issue list -R "$REPO" --state all --search "<distinctive words>"
+gh issue view <number> -R "$REPO" --comments
 ```
 
 - Same problem, open: comment there, if you have something new (when, how often, another trigger).
@@ -68,12 +75,12 @@ Write in the user's own words where you can. Use your real model and harness nam
 Write the text to a file first (quotes and backticks break on a command line):
 
 ```bash
-gh issue create -R paranoidsp/mobile-os --title "..." --body-file /tmp/feedback.md --label feedback,bug [--attach '/tmp/feedback.png#What it shows']
-gh issue comment <number> -R paranoidsp/mobile-os --body-file /tmp/feedback.md
+gh issue create -R "$REPO" --title "..." --body-file /tmp/feedback.md --label feedback,bug [--attach '/tmp/feedback.png#What it shows']
+gh issue comment <number> -R "$REPO" --body-file /tmp/feedback.md
 ```
 
 Labels: `feedback` always, plus `bug` or `enhancement`. Add **`fix-now`** only if the user says it should be
-fixed immediately. Without it, open issues are looked at every six hours. Never write the at-sign in front of
+fixed immediately. Without it, it waits its turn. Never write the at-sign in front of
 claude yourself: that is how the owner asks for an immediate fix.
 
 End with the link.

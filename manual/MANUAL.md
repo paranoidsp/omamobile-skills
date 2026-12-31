@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-31 11:40:00
+updated: 2026-12-31 20:00:00
 ---
 
 # Your phone: owner's manual
@@ -146,6 +146,8 @@ With the audio button on:
 | Let apps know where you are | the location switch (off at first) |
 
 ## Network
+
+- **Remote login (SSH) is off** on a newly set up phone. To switch it on, in the terminal: `sudo systemctl enable --now sshd`. It takes keys, not passwords.
 
 - A hotel or train Wi-Fi that wants a login: tap the "needs a login" notice. No page? Turn mobile data off, open `http://neverssl.com` in the browser, log in, turn mobile data on again.
 - **Airplane mode** turns off mobile, Wi-Fi and Bluetooth, and Tailscale if you use it.
