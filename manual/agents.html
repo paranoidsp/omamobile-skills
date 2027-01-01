@@ -381,6 +381,7 @@ done</pre>
 <h2 id="keyboard">Keyboard</h2>
 <p>Omamobile uses <code>squeekboard-omamobile</code> (<code>1.43.1-N</code>). <code>squeekboard</code> is started by <code>omamobile-osk</code> in Hyprland's autostart and supervised by <code>omamobile-osk-guard.service</code>. Release notes for installed builds live in <code>/usr/share/omamobile/keyboard-changelog.md</code>.</p>
 <p>Settings live under <code>keyboard.*</code>, <code>haptics.keypress.*</code> (key presses only), and <code>haptics.touch.*</code> (Back, held icons, lock pattern). Holding the comma key (or <code>/</code> / <code>@</code> in URL/email fields) opens quick options for height, one-handed mode, number row, swipe typing, and Settings.</p>
+<p><code>keyboard.hold-ms</code> (from v1.6.3) is how long a letter is held before its number or symbol shows: <code>200</code> to <code>420</code>, 420 as shipped. Symbols where letters were meant: a longer time. It counts at the next press, no restart.</p>
 <h3>Look</h3>
 <pre>pgrep -a squeekboard
 systemctl --user is-active omamobile-osk-guard
@@ -510,6 +511,7 @@ omamobile-omarchy-patches status</pre>
 <ul>
 <li><strong>Night light:</strong> <code>display.nightlight</code>, <code>.warmth</code>, <code>.dim</code>, <code>.schedule</code>, <code>.from</code>, <code>.to</code>.</li>
 <li><strong>Status bar:</strong> <code>omamobile-set list | grep '^bar'</code> (watts under battery percentage, network speed beside clock when traffic is above threshold, 24 h clock, battery style).</li>
+<li><strong>Wi-Fi, mobile and battery signs</strong> (from v1.6.3): <code>bar.signs</code> is <code>two</code> (two icons), <code>one</code> (one sign for Wi-Fi and mobile) or <code>all</code> (that sign inside the battery's ring, at the far right, the percentage and the watts left of it). In <code>all</code>, a tap on the ring opens Wi-Fi and mobile data, a tap on the figures the battery. Its size: Settings &gt; Display &gt; Status bar &gt; "All in one: size".</li>
 <li><strong>Notification history:</strong> <code>notifications.history</code>, <code>.history_days</code> (never read <code>~/.local/state/omamobile/notification-history</code>).</li>
 <li><strong>Stay awake:</strong> tapping the stay-awake indicator in the bar adjusts the remaining time or ends it.</li>
 <li><strong>Folders on home:</strong> hold an app and drop it onto another, or use <code>omamobile-home</code> with user confirmation. Backups are saved as <code>home.json.before-*</code>.</li>
@@ -635,6 +637,11 @@ grep -E 'transaction (started|completed|failed|interrupted)' /var/log/pacman.log
 <ul>
 <li>The update brings <code>omamobile-backup</code> and <code>rclone</code> as new packages (dependencies of the device package, about 160 MB installed). The backup does nothing until the owner sets it up (<a href="#backup">backup</a>).</li>
 <li><code>omamobile-power-profile.service</code> no longer counts as failed at a restart. One failed line from the restart that installs this is from the old unit.</li>
+</ul>
+<h3>An update that went back</h3>
+<ul>
+<li><code>sudo omamobile-sm8150-update status</code> lists it ("rolled-back", "rollback-booted"). From v1.6.3 the update sheet also says it once on the unlocked screen, with the reason, not between 03:30 and 08:00. Only a phone that went back *to* v1.6.3 or newer can say it.</li>
+<li>"changed omamobile-omarchy ... after the patch trial (tried none)": a fault of the update sheet up to v1.6.1. Nothing is lost. Restart, then update to the newest release from the sheet. Don't install the package by hand.</li>
 </ul>
 <h2 id="omamobile-settings">Omamobile settings</h2>
 <p>Every setting change goes through <code>omamobile-set</code> (also <code>omarchy setting</code>). It validates the value, applies it through the setting's packaged backend, checks that it reads back correctly, and commits it to the phone's settings journal (branch <code>phone/&lt;id&gt;</code> of the user config repo). Undo, revert and rollback are new commits, so nothing is lost. Editing a settings file by hand bypasses all of that, and the next login's reapply overwrites the edit.</p>

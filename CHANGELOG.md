@@ -2,6 +2,12 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.16
+
+- The manual is true for v1.6.3: the all-in-one sign and its size, how long a key is held for its symbol, a setting's path and search in Settings, and the notice after an update that was undone.
+- It says where the phone maker's own files come from: your own phone's storage, never a download.
+- Agents know the new status bar choice, the hold time and how to tell that an update went back.
+
 ## 0.3.13
 
 - The manual has a chapter on the phone's own backup and one on profiles, and says what the screen means when the desktop does not start.

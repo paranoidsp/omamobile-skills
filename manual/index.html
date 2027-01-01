@@ -67,7 +67,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <p class="more"><a href="agents.html#sound">What your agents know about this</a></p>
 <h2 id="type-and-dictate">Type and dictate</h2>
 <ul>
-<li><strong>Special signs:</strong> hold a letter (hold <strong>d</strong> for $). In the terminal there is an extra row above the letters; slide sideways from a key for more.</li>
+<li><strong>Special signs:</strong> hold a letter (hold <strong>d</strong> for $). How long you hold it: Settings &gt; Keyboard &gt; "Hold a key for its symbol after", with a box to try it. In the terminal there is an extra row above the letters; slide sideways from a key for more.</li>
 <li><strong>Bring the keyboard up on any screen</strong> (from v1.5.7): pull down from the top edge and tap the Keyboard tile, also over a video or a full-screen browser. It stays until you hide it or go to another app.<br>The tile was put into the first row for you once; move or remove it as you like.</li>
 <li><strong>Escape:</strong> Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key, and (from v1.5.8) the text keyboard has one on its ?123 view, where the letters have Mic. Password and number fields don't.</li>
 <li><strong>Move the cursor:</strong> slide on the space bar.</li>
@@ -140,7 +140,9 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li><strong>While a kernel is written</strong>, keep the charger in and don't force the phone off: power lost in the middle needs a computer to repair. Stay near the phone for the restart after it.</li>
 <li><strong>If the screen then stays dark for 3 minutes:</strong> hold Power and Volume Up for 15 seconds. Still dark: <strong>don't wipe anything</strong>; you need a computer with <code>fastboot</code> and the start image from the previous release.</li>
 <li><strong>A new kernel that starts but misbehaves</strong> (sound, Wi-Fi, calls): <code>sudo omamobile-sm8150-update kernel-previous</code>, then restart. It puts back only the kernel, not your files or apps. With <code>--dry-run</code> it only says what it would do.</li>
-<li>After a restart an update checks the phone. If the phone comes back broken, the update <strong>undoes itself</strong> and restarts once.</li>
+<li>After a restart an update checks the phone. If the phone comes back broken, or the update had ended with an error, it <strong>undoes itself</strong> and restarts once. An encrypted phone then asks for the PIN a second time. From v1.6.3 on, the phone then says once that it went back, why, and what to do (not between 03:30 and 08:00). Settings &gt; About phone shows the version you have.</li>
+<li><strong>"Could not check for updates":</strong> the phone is offline, or a server is slow. Try again in a few minutes.</li>
+<li><strong>v1.6.1 never arrived?</strong> The update ended with an error and the restart took it back. Nothing is lost. Restart once more if you haven't since, then update again: v1.6.2 and newer repair this.</li>
 </ul>
 <p class="more"><a href="agents.html#updates">What your agents know about this</a></p>
 <h2 id="go-back-after-a-bad-update">Go back after a bad update</h2>
@@ -197,7 +199,8 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <tr><td>Make text bigger</td><td>Display &gt; Font size (Chromium and web apps keep their own zoom)</td></tr>
 <tr><td>Night light</td><td>Display</td></tr>
 <tr><td>Wi-Fi addresses, DNS, signal</td><td>Network details</td></tr>
-<tr><td>One sign for Wi-Fi and mobile in the status bar</td><td>Display &gt; "One sign for Wi-Fi and mobile"</td></tr>
+<tr><td>One sign for Wi-Fi and mobile, or for the battery too</td><td>Display &gt; Status bar &gt; "Wi-Fi, mobile and battery": two icons, one sign, or all in one</td></tr>
+<tr><td>The size of the all-in-one sign</td><td>Display &gt; Status bar &gt; "All in one: size"</td></tr>
 <tr><td>Detailed system logs, for finding a fault (off at first)</td><td>System &gt; "Debug logging"</td></tr>
 <tr><td>Tell the project that something is wrong</td><td>Report a problem</td></tr>
 <tr><td>Notification history</td><td>pull down, History</td></tr>
@@ -206,6 +209,9 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <tr><td>Back up your settings and files</td><td>Backup (off until you set it up)</td></tr>
 <tr><td>Let apps know where you are</td><td>Lock &amp; Security &gt; Location (off at first)</td></tr>
 </table>
+<p><strong>All in one</strong> is one round sign at the top right: its ring is the battery level (red when low), the percentage and the watts stand to its left, and a bolt means charging. Tap the ring for Wi-Fi and mobile data, the figures for the battery.</p>
+<p><strong>Searching:</strong> a setting with your words as you typed them comes first.</p>
+<p>A setting's own page says at the top where it belongs, for example "Keyboard &gt; Typing": tap it to see the settings beside it. After a search, Back once shows that page, Back again returns to your search (from Settings 0.2.0-96).</p>
 <p>A switch moves and works at once. Changes made within five seconds are saved together (the ring at the top counts, the tick means saved), and "Recent changes" can undo each one alone.</p>
 <p><strong>Logs:</strong> if your phone kept detailed logs before v1.6.0 and you want to go on, switch "Debug logging" on once after that update, before the next restart.</p>
 <p class="more"><a href="agents.html#omamobile-settings">What your agents know about this</a></p>
@@ -222,6 +228,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
 <ul>
 <li><strong>"The desktop did not start (5 tries)"</strong> on a black screen: your files were not touched. The phone tries once more by itself after 10 minutes; to restart now, hold Power and Volume Up. If it comes back after a restart, ask for help and show that screen.</li>
+<li><strong>The phone maker's own files</strong> (for Wi-Fi, speakers, sensors and the like) are in nothing you download: the system reads them from your own phone's storage, so keep the phone's original partitions as they are.</li>
 <li><strong>A notice that some parts of this phone will not work:</strong> a file of the phone's maker is missing on it. The notice names what is affected.</li>
 <li><strong>Calls, mobile data and Wi-Fi all gone at once:</strong> the modem crashed. The phone restarts the modem by itself within about a minute; if that does not help, it restarts.</li>
 </ul>

@@ -1,5 +1,5 @@
 ---
-updated: 2027-01-01 14:20:00
+updated: 2027-01-01 23:22:00
 ---
 
 # Your phone: owner's manual
@@ -50,7 +50,7 @@ In the Camera app a volume key takes the photo. While an alarm rings, a volume k
 
 ## Type and dictate
 
-- **Special signs:** hold a letter (hold **d** for $). In the terminal there is an extra row above the letters; slide sideways from a key for more.
+- **Special signs:** hold a letter (hold **d** for $). How long you hold it: Settings > Keyboard > "Hold a key for its symbol after", with a box to try it. In the terminal there is an extra row above the letters; slide sideways from a key for more.
 - **Bring the keyboard up on any screen** (from v1.5.7): pull down from the top edge and tap the Keyboard tile, also over a video or a full-screen browser. It stays until you hide it or go to another app.
   The tile was put into the first row for you once; move or remove it as you like.
 - **Escape:** Back does what Escape does. If the keyboard is up, the first Back puts it away. The terminal's keyboard has an Esc key, and (from v1.5.8) the text keyboard has one on its ?123 view, where the letters have Mic. Password and number fields don't.
@@ -136,7 +136,9 @@ With the audio button on:
 - **While a kernel is written**, keep the charger in and don't force the phone off: power lost in the middle needs a computer to repair. Stay near the phone for the restart after it.
 - **If the screen then stays dark for 3 minutes:** hold Power and Volume Up for 15 seconds. Still dark: **don't wipe anything**; you need a computer with `fastboot` and the start image from the previous release.
 - **A new kernel that starts but misbehaves** (sound, Wi-Fi, calls): `sudo omamobile-sm8150-update kernel-previous`, then restart. It puts back only the kernel, not your files or apps. With `--dry-run` it only says what it would do.
-- After a restart an update checks the phone. If the phone comes back broken, the update **undoes itself** and restarts once.
+- After a restart an update checks the phone. If the phone comes back broken, or the update had ended with an error, it **undoes itself** and restarts once. An encrypted phone then asks for the PIN a second time. From v1.6.3 on, the phone then says once that it went back, why, and what to do (not between 03:30 and 08:00). Settings > About phone shows the version you have.
+- **"Could not check for updates":** the phone is offline, or a server is slow. Try again in a few minutes.
+- **v1.6.1 never arrived?** The update ended with an error and the restart took it back. Nothing is lost. Restart once more if you haven't since, then update again: v1.6.2 and newer repair this.
 
 ## Go back after a bad update
 
@@ -200,7 +202,8 @@ A profile changes many settings at once and can lock some of them. The card at t
 | Make text bigger | Display > Font size (Chromium and web apps keep their own zoom) |
 | Night light | Display |
 | Wi-Fi addresses, DNS, signal | Network details |
-| One sign for Wi-Fi and mobile in the status bar | Display > "One sign for Wi-Fi and mobile" |
+| One sign for Wi-Fi and mobile, or for the battery too | Display > Status bar > "Wi-Fi, mobile and battery": two icons, one sign, or all in one |
+| The size of the all-in-one sign | Display > Status bar > "All in one: size" |
 | Detailed system logs, for finding a fault (off at first) | System > "Debug logging" |
 | Tell the project that something is wrong | Report a problem |
 | Notification history | pull down, History |
@@ -208,6 +211,12 @@ A profile changes many settings at once and can lock some of them. The card at t
 | See the version and what changed | About phone |
 | Back up your settings and files | Backup (off until you set it up) |
 | Let apps know where you are | Lock & Security > Location (off at first) |
+
+**All in one** is one round sign at the top right: its ring is the battery level (red when low), the percentage and the watts stand to its left, and a bolt means charging. Tap the ring for Wi-Fi and mobile data, the figures for the battery.
+
+**Searching:** a setting with your words as you typed them comes first.
+
+A setting's own page says at the top where it belongs, for example "Keyboard > Typing": tap it to see the settings beside it. After a search, Back once shows that page, Back again returns to your search (from Settings 0.2.0-96).
 
 A switch moves and works at once. Changes made within five seconds are saved together (the ring at the top counts, the tick means saved), and "Recent changes" can undo each one alone.
 
@@ -225,6 +234,7 @@ A switch moves and works at once. Changes made within five seconds are saved tog
 ## If something goes wrong
 
 - **"The desktop did not start (5 tries)"** on a black screen: your files were not touched. The phone tries once more by itself after 10 minutes; to restart now, hold Power and Volume Up. If it comes back after a restart, ask for help and show that screen.
+- **The phone maker's own files** (for Wi-Fi, speakers, sensors and the like) are in nothing you download: the system reads them from your own phone's storage, so keep the phone's original partitions as they are.
 - **A notice that some parts of this phone will not work:** a file of the phone's maker is missing on it. The notice names what is affected.
 - **Calls, mobile data and Wi-Fi all gone at once:** the modem crashed. The phone restarts the modem by itself within about a minute; if that does not help, it restarts.
 

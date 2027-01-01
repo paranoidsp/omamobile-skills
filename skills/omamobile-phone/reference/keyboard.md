@@ -8,6 +8,9 @@ Settings live under `keyboard.*`, `haptics.keypress.*` (key presses only), and `
 lock pattern). Holding the comma key (or `/` / `@` in URL/email fields) opens quick options for height, one-handed
 mode, number row, swipe typing, and Settings.
 
+`keyboard.hold-ms` (from v1.6.3) is how long a letter is held before its number or symbol shows: `200` to `420`, 420 as shipped.
+Symbols where letters were meant: a longer time. It counts at the next press, no restart.
+
 ## Look
 
 ```bash

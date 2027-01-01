@@ -74,3 +74,10 @@ reboot: notify the user and report it. Only if the last transaction clearly comp
 
 - The update brings `omamobile-backup` and `rclone` as new packages (dependencies of the device package, about 160 MB installed). The backup does nothing until the owner sets it up ([backup](backup.md)).
 - `omamobile-power-profile.service` no longer counts as failed at a restart. One failed line from the restart that installs this is from the old unit.
+
+## An update that went back
+
+- `sudo omamobile-sm8150-update status` lists it ("rolled-back", "rollback-booted"). From v1.6.3 the update sheet also says it once on the
+  unlocked screen, with the reason, not between 03:30 and 08:00. Only a phone that went back *to* v1.6.3 or newer can say it.
+- "changed omamobile-omarchy ... after the patch trial (tried none)": a fault of the update sheet up to v1.6.1. Nothing is lost.
+  Restart, then update to the newest release from the sheet. Don't install the package by hand.

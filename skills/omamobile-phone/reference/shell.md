@@ -38,6 +38,7 @@ Open apps stay running; notifications in the list may clear; 5 to 15 s without a
 
 - **Night light:** `display.nightlight`, `.warmth`, `.dim`, `.schedule`, `.from`, `.to`.
 - **Status bar:** `omamobile-set list | grep '^bar'` (watts under battery percentage, network speed beside clock when traffic is above threshold, 24 h clock, battery style).
+- **Wi-Fi, mobile and battery signs** (from v1.6.3): `bar.signs` is `two` (two icons), `one` (one sign for Wi-Fi and mobile) or `all` (that sign inside the battery's ring, at the far right, the percentage and the watts left of it). In `all`, a tap on the ring opens Wi-Fi and mobile data, a tap on the figures the battery. Its size: Settings > Display > Status bar > "All in one: size".
 - **Notification history:** `notifications.history`, `.history_days` (never read `~/.local/state/omamobile/notification-history`).
 - **Stay awake:** tapping the stay-awake indicator in the bar adjusts the remaining time or ends it.
 - **Folders on home:** hold an app and drop it onto another, or use `omamobile-home` with user confirmation. Backups are saved as `home.json.before-*`.
