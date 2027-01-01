@@ -1,5 +1,5 @@
 ---
-updated: 2027-01-01 12:30:00
+updated: 2027-01-01 14:20:00
 ---
 
 # Your phone: owner's manual
@@ -146,6 +146,47 @@ With the audio button on:
 - **Your files stay**, on both phones: photos, messages and app data. Only the system goes back.
 - Your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.
 
+## Back up your phone
+
+Settings > **Backup** (on the first page). The phone saves your settings and files in a place you choose, once a day, and encrypts them before they leave it. It is **off until you set it up**.
+
+**Set it up**
+
+1. **Where to?** A USB stick or a shared folder (tap it in the list, or type its path), or a cloud: first sign in to it once in a terminal with `rclone config`, then type `name:folder`. The backup goes into a folder `phone-backup` there.
+2. Tap **Start a new backup there**. The phone shows your **backup code**, 6 groups of 5 letters and digits. **Write it down and keep it away from the phone**, then type its last group.
+3. Tap **Back up now** for the first one. It takes longer than the later ones.
+
+**The code.** It opens the backup on another phone. **Without the code and without this phone nobody can read the backup, and nobody can help.** It is not the recovery code of the phone's storage. You see it once; "New backup code" makes a new one and the old one stops working.
+
+**When it runs:** by itself while the phone is charging and awake, with 30 % battery or more and not too warm, about a day after the last one. A cloud also needs a Wi-Fi that doesn't count your data (never mobile data). A stick must be plugged in. After 3 days without a backup the phone tells you. It keeps the last 3, then one a day for 7 days, one a week for 4 weeks and one a month for 6 months.
+
+**Bring back a file:** Bring something back > type a part of its name > Find > tap it. It comes back **beside** the file that is there now, with the date in its name. Nothing is overwritten.
+
+**Bring back everything, or only the settings, from a day:** Bring something back > tap the day > choose. The files are fetched first and take their places **at the next restart**. What was on the phone is kept aside; files that are only on the phone stay.
+
+**A new phone:** set up the phone, open Settings > Backup, choose the same place, type the backup code under "Coming from another phone?" and tap **Open that backup**. Choose "Everything" or "Only the settings", then restart. Afterwards **Which apps are missing?** lists your apps and offers to install them (a terminal window opens). From then on the old phone can no longer write to this backup.
+
+**What is not in it**
+
+- The system itself, and the apps: apps are listed and installed again.
+- Caches and things that can be downloaded again (developer tools, app store apps, download caches).
+- What Android apps saved.
+- Wi-Fi passwords, Bluetooth pairings, and the modem's own data.
+- Sign-ins and keys (saved passwords, signed-in web apps, SSH keys), unless you switch **Sign-ins and keys** on. With it on, whoever opens the backup is signed in as you.
+- A folder that holds a file named `.nobackup`, and anything mounted inside your home folder.
+
+**Switch it off:** "Switch the backup off". What is already saved stays where it is and opens with the code.
+
+**Not tried yet:** a real cloud, a real USB stick, and bringing a backup to a freshly installed phone. It was tried with folders, and on one phone with made-up users. **Don't let it be your only copy of anything yet.**
+
+## Profiles
+
+A profile changes many settings at once and can lock some of them. The card at the top of Settings shows the active one. A new phone has no profiles; they come from a settings configuration that somebody keeps for the phone.
+
+- Tap **Profiles**, then a profile. **This switches nothing:** its page shows every setting it holds, a lock sign on those the phone can't change, and where this phone's own value wins.
+- For a profile that isn't active, the page begins with **what would change**, old value and new.
+- **Switch to ...** at the bottom of that page is what switches. It may ask for your password.
+
 ## Android apps and Novels
 
 - **Android apps:** open **Android (experimental)** in the app list; the first start takes up to a minute. Tap **Stop Android** when done (it also stops by itself after 10 minutes without use).
@@ -165,6 +206,7 @@ With the audio button on:
 | Notification history | pull down, History |
 | Receive files from your other devices | System > Sharing (off at first) |
 | See the version and what changed | About phone |
+| Back up your settings and files | Backup (off until you set it up) |
 | Let apps know where you are | Lock & Security > Location (off at first) |
 
 A switch moves and works at once. Changes made within five seconds are saved together (the ring at the top counts, the tick means saved), and "Recent changes" can undo each one alone.
@@ -182,6 +224,8 @@ A switch moves and works at once. Changes made within five seconds are saved tog
 
 ## If something goes wrong
 
+- **"The desktop did not start (5 tries)"** on a black screen: your files were not touched. The phone tries once more by itself after 10 minutes; to restart now, hold Power and Volume Up. If it comes back after a restart, ask for help and show that screen.
+- **A notice that some parts of this phone will not work:** a file of the phone's maker is missing on it. The notice names what is affected.
 - **Calls, mobile data and Wi-Fi all gone at once:** the modem crashed. The phone restarts the modem by itself within about a minute; if that does not help, it restarts.
 
 | What you see | What to do |

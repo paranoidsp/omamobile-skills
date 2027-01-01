@@ -23,7 +23,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <h1>What your agents know</h1>
 <p>The instructions the agents on this phone work from, word for word. You don't need them to use the phone.</p>
 <p><a href="index.html">Back to the manual</a></p>
-<nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-make-app">Build an app for omamobile</a><a href="#phone">The phone, for someone who doesn't have one</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
+<nav><a href="#mobile-os-feedback">Mobile OS feedback</a><a href="#omamobile-make-app">Build an app for omamobile</a><a href="#phone">The phone, for someone who doesn't have one</a><a href="#omamobile-phone">Troubleshooting an Omamobile phone</a><a href="#backup">The phone's own backup (omamobile-backup)</a><a href="#battery">Battery: inspect, save power, diagnose slow charging</a><a href="#camera">Camera</a><a href="#keyboard">Keyboard</a><a href="#lock">Lock and unlock</a><a href="#network">Network, calls, SMS, Tailscale, location</a><a href="#shell">Shell: bar, home, quick settings, notifications, bubble, auto-rotate</a><a href="#sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</a><a href="#updates">Updates, going back, pinning, Waydroid</a><a href="#omamobile-settings">Omamobile settings</a><a href="#omamobile-settings-reference">omamobile-settings reference</a></nav>
 <h2 id="mobile-os-feedback">Mobile OS feedback</h2>
 <p>Modelled on Omarchy's <code>omarchy-contribute</code>. Everything goes to one place: issues on the repository named in <code>/etc/omamobile/feedback.conf</code>.</p>
 <pre>REPO=$(sed -n 's/^REPO=//p' /etc/omamobile/feedback.conf 2&gt;/dev/null)</pre>
@@ -252,6 +252,7 @@ set -a; eval "$(systemctl --user show-environment)"; set +a</pre>
 <tr><td>battery draining fast, warm phone, slow charging, battery saver, weak battery warning</td><td><a href="#battery">battery</a></td></tr>
 <tr><td>camera black, dark, blurred, flash or video light, video choppy</td><td><a href="#camera">camera</a></td></tr>
 <tr><td>no internet, Wi-Fi, mobile data, captive portal, DNS, calls, SMS, Tailscale, location</td><td><a href="#network">network</a></td></tr>
+<tr><td>backup does not run, bring a file or the settings back, a new phone from a backup</td><td><a href="#backup">backup</a></td></tr>
 <tr><td>broke after an update, downgrade a package, pin a version, snapshot rollback, Waydroid</td><td><a href="#updates">updates</a></td></tr>
 </table>
 <h3>Never on the phone</h3>
@@ -281,6 +282,24 @@ set -a; eval "$(systemctl --user show-environment)"; set +a</pre>
 d="$HOME/.local/state/omamobile/fixes/$(date +%Y%m%d-%H%M)"
 mkdir -p "$d" &amp;&amp; cp -a "$F" "$d/"</pre>
 <p>Record the date, package version, problem, diff, test result, exact undo command, and issue/PR link in <code>~/.local/state/omamobile/fixes/LOG.md</code>. Check that <code>systemctl --user --failed --plain</code> is clean afterwards.</p>
+<h2 id="backup">The phone's own backup (omamobile-backup)</h2>
+<h3>Look (read-only)</h3>
+<pre>omamobile-backup status                          # place, last good one, what is wrong or what it waits for
+omamobile-backup list                            # needs the place
+systemctl --user list-timers omamobile-backup.timer
+journalctl --user -u 'omamobile-backup@*' -n 20
+cat /usr/share/omamobile-backup/what.list        # what goes in and what does not, with reasons
+cat ~/.local/state/omamobile-backup/last-error   # restic's own words, with file names: never into an issue</pre>
+<h3>Know</h3>
+<ul>
+<li>It runs while charging, with 30 % or more, not too warm, 20 hours after the last one; a cloud also needs Wi-Fi that does not count its data. Looked at every 20 minutes while the phone is awake.</li>
+<li>"It did not start": <code>systemctl --user status 'omamobile-backup@now.service'</code>. Settings says it is not installed: <code>pacman -Q omamobile-backup rclone</code>.</li>
+<li>A cloud: <code>rclone listremotes</code> must name it; signing in (<code>rclone config</code>) is the owner's.</li>
+<li>"Another phone took it over": a new phone was connected with the code; this one is shut out on purpose.</li>
+<li>Damaged: copy nothing by hand. <code>omamobile-backup check --all</code> says whether it still is; then a new folder. The old one stays readable with its code.</li>
+<li>Restoring <code>settings</code> or <code>all</code> only fetches; the files take their places at the next start (<code>omamobile-backup-finish.service</code>). What was there is in <code>~/.local/state/omamobile-backup/before</code>.</li>
+<li>Never print, copy or ask for the backup code or <code>~/.config/omamobile/backup/key</code>. Code lost: the owner makes a new one in Settings &gt; Backup.</li>
+</ul>
 <h2 id="battery">Battery: inspect, save power, diagnose slow charging</h2>
 <h3>Rules first</h3>
 <ul>
@@ -517,6 +536,11 @@ omamobile-set get display.autorotate --live
 ls ~/.local/state/omamobile/rotation-lock 2&gt;/dev/null || true
 hyprctl monitors -j | jq -c '.[] | {name, transform}'</pre>
 <p>Stuck sideways: toggle the rotation-lock tile, or run <code>systemctl --user restart omamobile-autorotate</code>. If sensors do not respond, inspect <code>sudo journalctl -b -u iio-sensor-proxy</code> and file an issue rather than restarting low-level sensor daemons.</p>
+<h3>The desktop does not start, or keeps ending (from v1.6.1)</h3>
+<p><code>omamobile-sddm-guard.service</code>: five session ends within five minutes stop SDDM and the screen says so; one more try after 10 minutes, then none until a restart.</p>
+<pre>systemctl status omamobile-sddm-guard sddm; sudo journalctl -b -t omamobile-sddm-guard
+sudo journalctl -b -t uwsm -t uwsm_hyprland.desktop -n 40     # why the session ended</pre>
+<p>Do not stop the guard to get past it: mend what ends the session, then restart the phone.</p>
 <h2 id="sound">Sound, alarms, do not disturb, vibration, earphones, voice typing</h2>
 <p>Never record audio to test. Ask before playing any sound aloud.</p>
 <h3>Sound (PipeWire and WirePlumber)</h3>
@@ -607,6 +631,11 @@ pacman -Q NAME; pacman -Qk NAME; tail -3 /var/log/pacman.log</pre>
 sudo ls /.snapshots/omamobile-small-updates/running.json 2&gt;/dev/null || true
 grep -E 'transaction (started|completed|failed|interrupted)' /var/log/pacman.log | tail -2</pre>
 <p>If pacman is running, <code>running.json</code> exists, or the last transaction says <code>started</code>, do not remove the lock or reboot: notify the user and report it. Only if the last transaction clearly completed may the user approve removing <code>/var/lib/pacman/db.lck</code>.</p>
+<h3>From v1.6.1</h3>
+<ul>
+<li>The update brings <code>omamobile-backup</code> and <code>rclone</code> as new packages (dependencies of the device package, about 160 MB installed). The backup does nothing until the owner sets it up (<a href="#backup">backup</a>).</li>
+<li><code>omamobile-power-profile.service</code> no longer counts as failed at a restart. One failed line from the restart that installs this is from the old unit.</li>
+</ul>
 <h2 id="omamobile-settings">Omamobile settings</h2>
 <p>Every setting change goes through <code>omamobile-set</code> (also <code>omarchy setting</code>). It validates the value, applies it through the setting's packaged backend, checks that it reads back correctly, and commits it to the phone's settings journal (branch <code>phone/&lt;id&gt;</code> of the user config repo). Undo, revert and rollback are new commits, so nothing is lost. Editing a settings file by hand bypasses all of that, and the next login's reapply overwrites the edit.</p>
 <h3>Rules</h3>
@@ -667,5 +696,7 @@ get = ["/usr/lib/omamobile-settings/backends/charge.sh", "get"]; get_path = "lim
 <li>After 3 session starts in a row without 10 healthy minutes, the phone rolls back to the last <code>good/</code> tag. <code>touch ~/.local/state/omamobile-settings/safe-mode</code> does the same at the next login.</li>
 <li>Package and kernel rollback are separate (btrfs snapshots, <code>fleet rollback</code>).</li>
 </ul>
+<h3>A profile's page (Settings, from v1.6.1)</h3>
+<p>A tap on a profile only reads (<code>omamobile-set profile NAME --json</code>, <code>omamobile-profile describe NAME</code>): what the profile holds, what it pins, where this phone's own value wins, and what a switch would change. "Switch to" on the page is what switches; it may ask for the owner's password. The part besides settings needs <code>omamobile-fleet-agent</code> 0.4.15 or newer.</p>
 </body>
 </html>

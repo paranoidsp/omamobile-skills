@@ -69,3 +69,8 @@ grep -E 'transaction (started|completed|failed|interrupted)' /var/log/pacman.log
 If pacman is running, `running.json` exists, or the last transaction says `started`, do not remove the lock or
 reboot: notify the user and report it. Only if the last transaction clearly completed may the user approve removing
 `/var/lib/pacman/db.lck`.
+
+## From v1.6.1
+
+- The update brings `omamobile-backup` and `rclone` as new packages (dependencies of the device package, about 160 MB installed). The backup does nothing until the owner sets it up ([backup](backup.md)).
+- `omamobile-power-profile.service` no longer counts as failed at a restart. One failed line from the restart that installs this is from the old unit.

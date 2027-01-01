@@ -72,3 +72,14 @@ hyprctl monitors -j | jq -c '.[] | {name, transform}'
 Stuck sideways: toggle the rotation-lock tile, or run `systemctl --user restart omamobile-autorotate`. If sensors do
 not respond, inspect `sudo journalctl -b -u iio-sensor-proxy` and file an issue rather than restarting low-level
 sensor daemons.
+
+## The desktop does not start, or keeps ending (from v1.6.1)
+
+`omamobile-sddm-guard.service`: five session ends within five minutes stop SDDM and the screen says so; one more try after 10 minutes, then none until a restart.
+
+```bash
+systemctl status omamobile-sddm-guard sddm; sudo journalctl -b -t omamobile-sddm-guard
+sudo journalctl -b -t uwsm -t uwsm_hyprland.desktop -n 40     # why the session ended
+```
+
+Do not stop the guard to get past it: mend what ends the session, then restart the phone.

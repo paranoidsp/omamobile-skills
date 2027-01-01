@@ -2,6 +2,11 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.13
+
+- The manual has a chapter on the phone's own backup and one on profiles, and says what the screen means when the desktop does not start.
+- Agents know the backup, a profile's page and the guard for a desktop that keeps ending.
+
 ## 0.3.12
 
 - The manual is true for v1.6.0: reporting a problem from Settings, the vibration page and four alarm sounds, screen-off and lock times, Stay awake ending by itself, the Battery page, correction in the terminal and the address bar, debug logging, remote login, and how a new kernel reaches a phone on `stable` and on `testing`.

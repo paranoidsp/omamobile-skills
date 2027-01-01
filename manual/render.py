@@ -16,7 +16,7 @@ AGENTS = {
     "get-around": "shell", "sound-volume-and-the-slider": "sound", "type-and-dictate": "keyboard", "talk-to-the-agent-the-audio-button": "sound",
     "lock-and-unlock": "lock",
     "battery-and-sleep": "battery", "updates": "updates", "go-back-after-a-bad-update": "updates",
-    "settings-you-might-look-for": "omamobile-settings", "network": "network", "if-something-goes-wrong": "omamobile-phone",
+    "settings-you-might-look-for": "omamobile-settings", "back-up-your-phone": "backup", "profiles": "omamobile-settings-reference", "network": "network", "if-something-goes-wrong": "omamobile-phone",
 }
 
 STYLE = """

@@ -1,6 +1,6 @@
 ---
 name: omamobile-phone
-description: Inspect and troubleshoot an Omamobile phone (Arch Linux ARM with Omarchy's shell on Hyprland and omamobile packages) safely. Use when something is broken, slow, draining or misbehaving in the shell, keyboard, lock screen, sound, alarms, battery, camera, network, or updates. Reads first, keeps changes small and reversible, and points to omamobile-settings for settings changes and mobile-os-feedback for bug reports.
+description: Inspect and troubleshoot an Omamobile phone (Arch Linux ARM with Omarchy's shell on Hyprland and omamobile packages) safely. Use when something is broken, slow, draining or misbehaving in the shell, keyboard, lock screen, sound, alarms, battery, camera, network, backup, or updates. Reads first, keeps changes small and reversible, and points to omamobile-settings for settings changes and mobile-os-feedback for bug reports.
 ---
 
 # Troubleshooting an Omamobile phone
@@ -66,6 +66,7 @@ set -a; eval "$(systemctl --user show-environment)"; set +a
 | battery draining fast, warm phone, slow charging, battery saver, weak battery warning | [battery](reference/battery.md) |
 | camera black, dark, blurred, flash or video light, video choppy | [camera](reference/camera.md) |
 | no internet, Wi-Fi, mobile data, captive portal, DNS, calls, SMS, Tailscale, location | [network](reference/network.md) |
+| backup does not run, bring a file or the settings back, a new phone from a backup | [backup](reference/backup.md) |
 | broke after an update, downgrade a package, pin a version, snapshot rollback, Waydroid | [updates](reference/updates.md) |
 
 ## Never on the phone

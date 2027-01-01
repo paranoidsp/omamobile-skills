@@ -22,7 +22,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <body>
 <h1>Your phone: owner's manual</h1>
 <p class="date">Updated 2027-01-01</p>
-<nav><a href="#before-you-rely-on-it">Before you rely on it</a><a href="#get-around">Get around</a><a href="#sound-volume-and-the-slider">Sound, volume and the slider</a><a href="#type-and-dictate">Type and dictate</a><a href="#talk-to-the-agent-the-audio-button">Talk to the agent: the audio button</a><a href="#video-calls-in-the-browser">Video calls in the browser</a><a href="#lock-and-unlock">Lock and unlock</a><a href="#encryption">Encryption</a><a href="#battery-and-sleep">Battery and sleep</a><a href="#updates">Updates</a><a href="#go-back-after-a-bad-update">Go back after a bad update</a><a href="#android-apps-and-novels">Android apps and Novels</a><a href="#settings-you-might-look-for">Settings you might look for</a><a href="#network">Network</a><a href="#if-something-goes-wrong">If something goes wrong</a><a href="#report-a-problem">Report a problem</a><a href="agents.html">What your agents know</a></nav>
+<nav><a href="#before-you-rely-on-it">Before you rely on it</a><a href="#get-around">Get around</a><a href="#sound-volume-and-the-slider">Sound, volume and the slider</a><a href="#type-and-dictate">Type and dictate</a><a href="#talk-to-the-agent-the-audio-button">Talk to the agent: the audio button</a><a href="#video-calls-in-the-browser">Video calls in the browser</a><a href="#lock-and-unlock">Lock and unlock</a><a href="#encryption">Encryption</a><a href="#battery-and-sleep">Battery and sleep</a><a href="#updates">Updates</a><a href="#go-back-after-a-bad-update">Go back after a bad update</a><a href="#back-up-your-phone">Back up your phone</a><a href="#profiles">Profiles</a><a href="#android-apps-and-novels">Android apps and Novels</a><a href="#settings-you-might-look-for">Settings you might look for</a><a href="#network">Network</a><a href="#if-something-goes-wrong">If something goes wrong</a><a href="#report-a-problem">Report a problem</a><a href="agents.html">What your agents know</a></nav>
 <p>For the OnePlus 7 and OnePlus 7T running Omamobile (Arch Linux with the Omarchy desktop, made for touch).</p>
 <h2 id="before-you-rely-on-it">Before you rely on it</h2>
 <ul>
@@ -153,6 +153,39 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li>Your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.</li>
 </ul>
 <p class="more"><a href="agents.html#updates">What your agents know about this</a></p>
+<h2 id="back-up-your-phone">Back up your phone</h2>
+<p>Settings &gt; <strong>Backup</strong> (on the first page). The phone saves your settings and files in a place you choose, once a day, and encrypts them before they leave it. It is <strong>off until you set it up</strong>.</p>
+<p><strong>Set it up</strong></p>
+<ol>
+<li><strong>Where to?</strong> A USB stick or a shared folder (tap it in the list, or type its path), or a cloud: first sign in to it once in a terminal with <code>rclone config</code>, then type <code>name:folder</code>. The backup goes into a folder <code>phone-backup</code> there.</li>
+<li>Tap <strong>Start a new backup there</strong>. The phone shows your <strong>backup code</strong>, 6 groups of 5 letters and digits. <strong>Write it down and keep it away from the phone</strong>, then type its last group.</li>
+<li>Tap <strong>Back up now</strong> for the first one. It takes longer than the later ones.</li>
+</ol>
+<p><strong>The code.</strong> It opens the backup on another phone. <strong>Without the code and without this phone nobody can read the backup, and nobody can help.</strong> It is not the recovery code of the phone's storage. You see it once; "New backup code" makes a new one and the old one stops working.</p>
+<p><strong>When it runs:</strong> by itself while the phone is charging and awake, with 30 % battery or more and not too warm, about a day after the last one. A cloud also needs a Wi-Fi that doesn't count your data (never mobile data). A stick must be plugged in. After 3 days without a backup the phone tells you. It keeps the last 3, then one a day for 7 days, one a week for 4 weeks and one a month for 6 months.</p>
+<p><strong>Bring back a file:</strong> Bring something back &gt; type a part of its name &gt; Find &gt; tap it. It comes back <strong>beside</strong> the file that is there now, with the date in its name. Nothing is overwritten.</p>
+<p><strong>Bring back everything, or only the settings, from a day:</strong> Bring something back &gt; tap the day &gt; choose. The files are fetched first and take their places <strong>at the next restart</strong>. What was on the phone is kept aside; files that are only on the phone stay.</p>
+<p><strong>A new phone:</strong> set up the phone, open Settings &gt; Backup, choose the same place, type the backup code under "Coming from another phone?" and tap <strong>Open that backup</strong>. Choose "Everything" or "Only the settings", then restart. Afterwards <strong>Which apps are missing?</strong> lists your apps and offers to install them (a terminal window opens). From then on the old phone can no longer write to this backup.</p>
+<p><strong>What is not in it</strong></p>
+<ul>
+<li>The system itself, and the apps: apps are listed and installed again.</li>
+<li>Caches and things that can be downloaded again (developer tools, app store apps, download caches).</li>
+<li>What Android apps saved.</li>
+<li>Wi-Fi passwords, Bluetooth pairings, and the modem's own data.</li>
+<li>Sign-ins and keys (saved passwords, signed-in web apps, SSH keys), unless you switch <strong>Sign-ins and keys</strong> on. With it on, whoever opens the backup is signed in as you.</li>
+<li>A folder that holds a file named <code>.nobackup</code>, and anything mounted inside your home folder.</li>
+</ul>
+<p><strong>Switch it off:</strong> "Switch the backup off". What is already saved stays where it is and opens with the code.</p>
+<p><strong>Not tried yet:</strong> a real cloud, a real USB stick, and bringing a backup to a freshly installed phone. It was tried with folders, and on one phone with made-up users. <strong>Don't let it be your only copy of anything yet.</strong></p>
+<p class="more"><a href="agents.html#backup">What your agents know about this</a></p>
+<h2 id="profiles">Profiles</h2>
+<p>A profile changes many settings at once and can lock some of them. The card at the top of Settings shows the active one. A new phone has no profiles; they come from a settings configuration that somebody keeps for the phone.</p>
+<ul>
+<li>Tap <strong>Profiles</strong>, then a profile. <strong>This switches nothing:</strong> its page shows every setting it holds, a lock sign on those the phone can't change, and where this phone's own value wins.</li>
+<li>For a profile that isn't active, the page begins with <strong>what would change</strong>, old value and new.</li>
+<li><strong>Switch to ...</strong> at the bottom of that page is what switches. It may ask for your password.</li>
+</ul>
+<p class="more"><a href="agents.html#omamobile-settings-reference">What your agents know about this</a></p>
 <h2 id="android-apps-and-novels">Android apps and Novels</h2>
 <ul>
 <li><strong>Android apps:</strong> open <strong>Android (experimental)</strong> in the app list; the first start takes up to a minute. Tap <strong>Stop Android</strong> when done (it also stops by itself after 10 minutes without use).<br>There is no Google Play. Inside Android there is no camera, microphone, location, calls or texts. Uninstalling an Android app deletes what it saved. Install only apps you trust, never a "root" app, and say no if Android asks to allow USB debugging.</li>
@@ -170,6 +203,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <tr><td>Notification history</td><td>pull down, History</td></tr>
 <tr><td>Receive files from your other devices</td><td>System &gt; Sharing (off at first)</td></tr>
 <tr><td>See the version and what changed</td><td>About phone</td></tr>
+<tr><td>Back up your settings and files</td><td>Backup (off until you set it up)</td></tr>
 <tr><td>Let apps know where you are</td><td>Lock &amp; Security &gt; Location (off at first)</td></tr>
 </table>
 <p>A switch moves and works at once. Changes made within five seconds are saved together (the ring at the top counts, the tick means saved), and "Recent changes" can undo each one alone.</p>
@@ -187,6 +221,8 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <p class="more"><a href="agents.html#network">What your agents know about this</a></p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
 <ul>
+<li><strong>"The desktop did not start (5 tries)"</strong> on a black screen: your files were not touched. The phone tries once more by itself after 10 minutes; to restart now, hold Power and Volume Up. If it comes back after a restart, ask for help and show that screen.</li>
+<li><strong>A notice that some parts of this phone will not work:</strong> a file of the phone's maker is missing on it. The notice names what is affected.</li>
 <li><strong>Calls, mobile data and Wi-Fi all gone at once:</strong> the modem crashed. The phone restarts the modem by itself within about a minute; if that does not help, it restarts.</li>
 </ul>
 <table>

@@ -38,3 +38,7 @@ get = ["/usr/lib/omamobile-settings/backends/charge.sh", "get"]; get_path = "lim
 - After 3 session starts in a row without 10 healthy minutes, the phone rolls back to the last `good/` tag.
   `touch ~/.local/state/omamobile-settings/safe-mode` does the same at the next login.
 - Package and kernel rollback are separate (btrfs snapshots, `fleet rollback`).
+
+## A profile's page (Settings, from v1.6.1)
+
+A tap on a profile only reads (`omamobile-set profile NAME --json`, `omamobile-profile describe NAME`): what the profile holds, what it pins, where this phone's own value wins, and what a switch would change. "Switch to" on the page is what switches; it may ask for the owner's password. The part besides settings needs `omamobile-fleet-agent` 0.4.15 or newer.
