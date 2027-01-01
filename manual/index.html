@@ -21,13 +21,14 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 </head>
 <body>
 <h1>Your phone: owner's manual</h1>
-<p class="date">Updated 2026-12-31</p>
-<nav><a href="#before-you-rely-on-it">Before you rely on it</a><a href="#get-around">Get around</a><a href="#sound-volume-and-the-slider">Sound, volume and the slider</a><a href="#type-and-dictate">Type and dictate</a><a href="#talk-to-the-agent-the-audio-button">Talk to the agent: the audio button</a><a href="#video-calls-in-the-browser">Video calls in the browser</a><a href="#lock-and-unlock">Lock and unlock</a><a href="#encryption">Encryption</a><a href="#battery-and-sleep">Battery and sleep</a><a href="#updates">Updates</a><a href="#go-back-after-a-bad-update">Go back after a bad update</a><a href="#android-apps-and-novels">Android apps and Novels</a><a href="#settings-you-might-look-for">Settings you might look for</a><a href="#network">Network</a><a href="#if-something-goes-wrong">If something goes wrong</a><a href="agents.html">What your agents know</a></nav>
+<p class="date">Updated 2027-01-01</p>
+<nav><a href="#before-you-rely-on-it">Before you rely on it</a><a href="#get-around">Get around</a><a href="#sound-volume-and-the-slider">Sound, volume and the slider</a><a href="#type-and-dictate">Type and dictate</a><a href="#talk-to-the-agent-the-audio-button">Talk to the agent: the audio button</a><a href="#video-calls-in-the-browser">Video calls in the browser</a><a href="#lock-and-unlock">Lock and unlock</a><a href="#encryption">Encryption</a><a href="#battery-and-sleep">Battery and sleep</a><a href="#updates">Updates</a><a href="#go-back-after-a-bad-update">Go back after a bad update</a><a href="#android-apps-and-novels">Android apps and Novels</a><a href="#settings-you-might-look-for">Settings you might look for</a><a href="#network">Network</a><a href="#if-something-goes-wrong">If something goes wrong</a><a href="#report-a-problem">Report a problem</a><a href="agents.html">What your agents know</a></nav>
 <p>For the OnePlus 7 and OnePlus 7T running Omamobile (Arch Linux with the Omarchy desktop, made for touch).</p>
 <h2 id="before-you-rely-on-it">Before you rely on it</h2>
 <ul>
 <li><strong>Emergency calls are untested.</strong> Don't count on this phone for one. Keep another way to call for help.</li>
 <li>The alert slider at <strong>the bottom means silent</strong>. Check where yours stands.</li>
+<li>There is no sound recorder app yet.</li>
 </ul>
 <h2 id="get-around">Get around</h2>
 <table>
@@ -58,6 +59,8 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li><strong>In a call (from v1.5.8):</strong> on a OnePlus 7T each press of a volume key changes the voice clearly, on the earpiece and the loudspeaker. The level you had set sounds as before, so its number is higher now. With a Bluetooth headset the keys and the slider change the headset's own volume.</li>
 <li><strong>Notifications</strong> have two short sounds of their own, quieter than the ringtone.</li>
 <li><strong>Do not disturb</strong> (the Silence tile) stops banners and notification sounds. It does not stop alarms.</li>
+<li><strong>Alarm sound:</strong> Settings &gt; Sound &amp; Haptics &gt; "Alarm sound": <strong>Beeps</strong> (at first), <strong>Warm</strong>, <strong>Bell</strong> or <strong>Soft</strong>. A tap plays one. Each starts softly and is at full level after 10 seconds.</li>
+<li><strong>Vibration:</strong> Settings &gt; Sound &amp; Haptics &gt; Vibration. For <strong>Alarm</strong>, <strong>Call</strong> and <strong>Notification</strong> you set Strength, Length and Pause, and whether it starts "At once" or "Softly"; for <strong>Key press</strong>, Strength and Length.<br>"Try" plays that one alone, also on silent; "Back to our values" undoes your changes. Messages, email and other notifications buzz the same way, twice.</li>
 <li><strong>Alarms</strong> ring when the slider is at ring. At vibrate and silent they do what you chose in Settings &gt; Sound &amp; Haptics (at first: ring out loud on vibrate, stay off on silent).</li>
 <li><strong>Earphones:</strong> Bluetooth earphones work; some Apple, Oppo and OnePlus models also show their battery.</li>
 </ul>
@@ -71,6 +74,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li><strong>Keyboard height, one-handed, digit row, swipe typing:</strong> hold the comma key.</li>
 <li><strong>Small keyboard:</strong> the Mini key; the left key on it brings the full one back.</li>
 <li><strong>Autocorrect:</strong> Backspace right after a correction puts your word back and remembers it. To make it forget a word, hold that word above the keys and tap Forget.</li>
+<li><strong>In the terminal</strong> it corrects what you type at Claude Code's prompt (typing slips, capitals, don't and I), and nothing else: the shell, editors and other programs get what you type,<br>as do lines that begin with / ! or #, paths, file names, options and anything with a digit. <strong>In the address bar</strong> it corrects a search from the first space on; a single word and addresses stay as typed.<br>Both switch off with Settings &gt; Keyboard &gt; "Correct in the terminal and address bar". It works only in the phone's own terminal (foot), also inside tmux. In Claude Code's vim mode, switch it off.<br>The first word after you empty the prompt with a long Backspace is not corrected.</li>
 <li><strong>Dictation:</strong> tap the Mic key, speak, tap Done. Your speech is turned into text on the phone. If it hears no speech, it types nothing.</li>
 <li>The keyboard's settings are under Settings &gt; Keyboard.</li>
 </ul>
@@ -84,7 +88,8 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <p>With the audio button on:</p>
 <ul>
 <li><strong>Talk:</strong> tap it, speak, tap again. Or hold it, speak, let go. The words go straight to Claude, in a window over the lower part of the screen; your app stays above it.<br>The microphone is open only while the button is red. The cross throws the words away.</li>
-<li><strong>It decides what to do:</strong> change something on the phone, answer, file feedback, or work on something longer. It is meant to ask before calls, messages, deleting, buying or<br>publishing. Claude's own permission questions come up in the window; answer them there. Words you speak meanwhile wait.</li>
+<li><strong>It decides what to do:</strong> change something on the phone, answer, file feedback, or work on something longer. It is meant to ask before calls, messages, deleting, buying or<br>publishing. Claude's own permission questions come up in the window; answer them there. What you say while it works is shown in the window and goes in as one message.</li>
+<li><strong>Feedback by voice is filed nowhere</strong> until you name a place: put <code>REPO=owner/name</code> into <code>/etc/omamobile/feedback.conf</code>.</li>
 <li><strong>The first time</strong> it asks whether to trust its folder. Choose yes once, in the window; your words are kept until then.</li>
 <li><strong>Bigger, smaller, away:</strong> pull the strip up (or tap the arrow) for a full window, down to close. Closing doesn't stop the work. In the full window the microphone is at the bottom.</li>
 <li><strong>A dot</strong> on the button: there is an answer, or a question for you. <strong>A ring:</strong> it is working. You also get one silent notification.</li>
@@ -105,19 +110,23 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <li>Unlock with your <strong>password</strong> or PIN, or with a <strong>pattern</strong> if you set one (Settings &gt; Lock &amp; Security).</li>
 <li>The password is asked after every restart, after 72 hours without it (you can change the hours), after 10 wrong patterns and after a remote lock. System prompts always ask for it.</li>
 <li>A pattern only opens the screen.</li>
+<li><strong>Screen off:</strong> Settings &gt; Display &gt; "Turn the screen off after", from 15 s to 10 min without a touch (1 min at first). Stay awake, and apps that keep the screen on, stop this.</li>
+<li><strong>Lock later:</strong> Settings &gt; Lock &amp; Security &gt; "Lock after": when the screen turns off (at first), or 30 s to 15 min later. Until the phone locks, a tap, a double tap or Power wakes it without a password, and that tap reaches no app.<br>Power while the screen is on locks at once.</li>
 </ul>
 <p class="more"><a href="agents.html#lock">What your agents know about this</a></p>
 <h2 id="encryption">Encryption</h2>
 <ul>
-<li><strong>OnePlus 7: the storage is encrypted.</strong> After every restart the phone waits, dark, for your PIN: touch the screen, type it, tap OK. <strong>Until then there are no calls and no alarms</strong>, and nobody can reach it from outside. That also goes for a restart you didn't ask for.<br>Keep the 48-digit recovery code on paper. <strong>Without the PIN and without that code your data is gone.</strong> If the phone says the disk or your files can't be opened, don't erase or reinstall anything; get help.</li>
-<li><strong>OnePlus 7T: not encrypted yet.</strong> The lock screen stops someone who picks it up, not someone who connects it to a computer.</li>
+<li><strong>Is your phone encrypted?</strong> If it waits, dark, for a PIN after every restart, its storage is encrypted. If a restart goes straight to the lock screen, it is not: the lock then stops someone who picks the phone up, not someone who connects it to a computer.</li>
+<li><strong>On an encrypted phone</strong>, after a restart touch the screen, type the PIN and tap OK. <strong>Until then there are no calls and no alarms</strong>, and nobody can reach it from outside. That also goes for a restart you didn't ask for.<br>Keep the 48-digit recovery code on paper. <strong>Without the PIN and without that code your data is gone.</strong> If the phone says the disk or your files can't be opened, don't erase or reinstall anything; get help.<br>Instead of a PIN of 10 digits or more you can use a password of 12 characters or more, for example a series of random words. The "abc" key on the PIN screen shows the letters.</li>
 </ul>
 <h2 id="battery-and-sleep">Battery and sleep</h2>
 <ul>
 <li><strong>Charge limit:</strong> Settings &gt; Power &amp; Battery. At the limit the phone stops charging, so "plugged in but not charging" can be right.</li>
 <li><strong>Battery saver</strong> turns itself on at 20 % (you can change that) and off at 80 % on the charger. It dims the screen, uses the dark theme, stops animations and makes updates and other background work wait. There is a tile for it too.</li>
-<li><strong>Sleep:</strong> "Sleep now" (tile or power menu) puts the phone to sleep. Automatic sleep: Settings &gt; Power &amp; Battery &gt; "Sleep when the screen is off". Calls, texts, alarms and Power wake it; chat messages wait until it wakes. If your Settings show "Calls and SMS while asleep" and it is off, calls and texts do not wake the phone.</li>
-<li><strong>Stay awake:</strong> the tile. The bar shows the time left; tap it for more, no end, off or sleep now.</li>
+<li><strong>The Battery page:</strong> open <strong>Battery</strong> in the app list, or tap the battery in the pull-down. Choose 6 h, 12 h, 24 h, 3 days or 7 days; the graph and everything below it are for that stretch.</li>
+<li><strong>What drains the battery:</strong> for two weeks the phone also notes why it didn't sleep and what stayed powered, with no names of networks, places or people. Switch: Settings &gt; Power &amp; Battery &gt; "Find what drains the battery".</li>
+<li><strong>Sleep:</strong> "Sleep now" (tile or power menu) puts the phone to sleep. Automatic sleep: Settings &gt; Power &amp; Battery &gt; "Sleep when the screen is off". Calls, texts, alarms and Power wake it; chat messages wait until it wakes.<br>On a OnePlus 7T automatic sleep is off unless you switch it on, and data that arrives over mobile data while it sleeps is lost.</li>
+<li><strong>Stay awake:</strong> a tap on the tile keeps the phone awake for 1 hour; hold the tile to add 30 minutes. Settings &gt; Power &amp; Battery &gt; "Stay awake ends after": 30 min, 1 hour, 4 hours, or "Until I turn it off".<br>The tile and the bar show the time left; tap it in the bar for more, no end, off or sleep now. While the cable is in, the time stands still.</li>
 <li><strong>"Battery is weaker than shown":</strong> charge soon, whatever the percentage says.</li>
 <li>Charging slows or stops when the battery is hot. That is on purpose. Charge it in the open, not under a pillow or in the sun.</li>
 </ul>
@@ -126,8 +135,10 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <ul>
 <li><strong>Small updates</strong> install by themselves, without a restart (Settings &gt; "Install small updates automatically").</li>
 <li><strong>Larger updates</strong> wait for you: a notification offers "Install now", or use the Omarchy menu &gt; Update &gt; Omarchy. Unlock the phone first and don't be in a call. Some need a restart; choose a good moment.</li>
-<li><strong>A new kernel:</strong> before the phone restarts, the update says what to do if the screen then stays dark for 3 minutes: hold Power and Volume Up for 15 seconds. Still dark: don't wipe anything, get a computer.</li>
-<li><strong>A new kernel does not start by itself.</strong> After the update the phone still runs the old one. To switch, in a terminal: <code>sudo omamobile-sm8150-boot-update write --force</code>, wait for "read back OK", then restart. Stay near the phone for that restart, with a charged battery.</li>
+<li><strong>A new kernel</strong> (the core of the system) starts by itself only on a phone that follows the <strong><code>stable</code></strong> channel: the update writes it, if the battery is at 30 % or more (10 % on a charger).</li>
+<li><strong>On <code>testing</code>, or any other channel, the phone keeps running the old kernel</strong> until you switch: update, restart, then in a terminal <code>sudo omamobile-sm8150-boot-update write --force</code>. Wait for "read back OK" (if it says anything else, don't restart), then restart.<br>To see which you are, run <code>omamobile-sm8150-boot-update auto</code> in a terminal: <code>yes</code> means the update writes it, <code>no</code> means you do. A phone is on <code>testing</code> unless somebody changed its list (<code>/etc/pacman.d/omamobile-sm8150-mirrorlist</code>).<br>The "Update channel" switch in Settings is about other packages and doesn't change this.</li>
+<li><strong>While a kernel is written</strong>, keep the charger in and don't force the phone off: power lost in the middle needs a computer to repair. Stay near the phone for the restart after it.</li>
+<li><strong>If the screen then stays dark for 3 minutes:</strong> hold Power and Volume Up for 15 seconds. Still dark: <strong>don't wipe anything</strong>; you need a computer with <code>fastboot</code> and the start image from the previous release.</li>
 <li><strong>A new kernel that starts but misbehaves</strong> (sound, Wi-Fi, calls): <code>sudo omamobile-sm8150-update kernel-previous</code>, then restart. It puts back only the kernel, not your files or apps. With <code>--dry-run</code> it only says what it would do.</li>
 <li>After a restart an update checks the phone. If the phone comes back broken, the update <strong>undoes itself</strong> and restarts once.</li>
 </ul>
@@ -139,7 +150,7 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 </ol>
 <ul>
 <li><strong>Your files stay</strong>, on both phones: photos, messages and app data. Only the system goes back.</li>
-<li><strong>With <code>omamobile-sm8150-snapshot</code> 0.1.4 or newer</strong> your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.</li>
+<li>Your Wi-Fi networks, Bluetooth pairings, battery history, unlock pattern and password also stay as they are now. Other system settings go back.</li>
 </ul>
 <p class="more"><a href="agents.html#updates">What your agents know about this</a></p>
 <h2 id="android-apps-and-novels">Android apps and Novels</h2>
@@ -153,20 +164,25 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <tr><td>Make text bigger</td><td>Display &gt; Font size (Chromium and web apps keep their own zoom)</td></tr>
 <tr><td>Night light</td><td>Display</td></tr>
 <tr><td>Wi-Fi addresses, DNS, signal</td><td>Network details</td></tr>
+<tr><td>One sign for Wi-Fi and mobile in the status bar</td><td>Display &gt; "One sign for Wi-Fi and mobile"</td></tr>
+<tr><td>Detailed system logs, for finding a fault (off at first)</td><td>System &gt; "Debug logging"</td></tr>
+<tr><td>Tell the project that something is wrong</td><td>Report a problem</td></tr>
 <tr><td>Notification history</td><td>pull down, History</td></tr>
 <tr><td>Receive files from your other devices</td><td>System &gt; Sharing (off at first)</td></tr>
-<tr><td>See the version and what changed</td><td>System information</td></tr>
-<tr><td>Let apps know where you are</td><td>the location switch (off at first)</td></tr>
+<tr><td>See the version and what changed</td><td>About phone</td></tr>
+<tr><td>Let apps know where you are</td><td>Lock &amp; Security &gt; Location (off at first)</td></tr>
 </table>
+<p>A switch moves and works at once. Changes made within five seconds are saved together (the ring at the top counts, the tick means saved), and "Recent changes" can undo each one alone.</p>
+<p><strong>Logs:</strong> if your phone kept detailed logs before v1.6.0 and you want to go on, switch "Debug logging" on once after that update, before the next restart.</p>
 <p class="more"><a href="agents.html#omamobile-settings">What your agents know about this</a></p>
 <h2 id="network">Network</h2>
-<ul>
-<li><strong>Remote login (SSH) is off</strong> on a newly set up phone. To switch it on, in the terminal: <code>sudo systemctl enable --now sshd</code>. It takes keys, not passwords.</li>
-</ul>
 <ul>
 <li>A hotel or train Wi-Fi that wants a login: tap the "needs a login" notice. No page? Turn mobile data off, open <code>http://neverssl.com</code> in the browser, log in, turn mobile data on again.</li>
 <li><strong>Airplane mode</strong> turns off mobile, Wi-Fi and Bluetooth, and Tailscale if you use it.</li>
 <li>Calls, texts and mobile data need a SIM that works in this phone.</li>
+<li>Wi-Fi can be slow to come back after it dropped.</li>
+<li><strong>Remote login (SSH) is off</strong> on a newly set up phone. To switch it on, in a terminal: <code>sudo systemctl enable --now sshd</code>. It takes keys, not passwords, and on a newly set up phone the firewall lets it in over the USB cable only.</li>
+<li>A newly set up phone sends no health snapshots until you switch them on.</li>
 </ul>
 <p class="more"><a href="agents.html#network">What your agents know about this</a></p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
@@ -176,7 +192,8 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <table>
 <tr><th>What you see</th><th>What to do</th></tr>
 <tr><td>Frozen or black screen</td><td>unplug the cable, hold <strong>Power and Volume Up</strong> for 15 seconds</td></tr>
-<tr><td>It restarted by itself</td><td>unlock it and go on (OnePlus 7: your PIN first)</td></tr>
+<tr><td>It restarted by itself</td><td>unlock it and go on (encrypted: your PIN first)</td></tr>
+<tr><td>"An install was cut off"</td><td>run the command the notice shows, in a terminal</td></tr>
 <tr><td>No keyboard</td><td>double-tap the pill, or pull down from the top and tap the Keyboard tile; restart if it stays away</td></tr>
 <tr><td>No sound at all, or no Bluetooth</td><td>restart</td></tr>
 <tr><td>Mobile data says connected but nothing loads</td><td>mobile data off, wait 10 seconds, on</td></tr>
@@ -185,5 +202,10 @@ nav a{display:block;padding:.45em 0}a{color:inherit}
 <p><strong>Never hold both volume buttons while a cable is plugged in.</strong> If you ever see Android asking to erase or reset, don't accept: switch off and get help.</p>
 <p><strong>Lost phone:</strong> there is no remote erase. If someone looks after your phone from a computer, they can ring it (it rings until Stop is tapped), find it and lock it with a message. Also block the SIM.</p>
 <p class="more"><a href="agents.html#omamobile-phone">What your agents know about this</a></p>
+<h2 id="report-a-problem">Report a problem</h2>
+<p>Settings &gt; <strong>Report a problem</strong> (on the first page). Write under "What went wrong?" what you did, what happened and what you expected, then tap "Make the report".</p>
+<p>It holds your words, the versions, the services that failed and the end of their logs. Numbers, addresses, network names and the serial number are taken out, also from what you wrote.</p>
+<p><strong>Read it before you pass it on:</strong> names of people in running text can remain. Change what you like, then "Copy", "Save file" or "Issue page" (the project's page, filled in).</p>
+<p><strong>Nothing is sent by itself.</strong></p>
 </body>
 </html>

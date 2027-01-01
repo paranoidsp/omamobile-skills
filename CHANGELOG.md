@@ -2,6 +2,11 @@
 
 What changes for someone using the phone, newest first. A version is what `pacman -Q` shows.
 
+## 0.3.12
+
+- The manual is true for v1.6.0: reporting a problem from Settings, the vibration page and four alarm sounds, screen-off and lock times, Stay awake ending by itself, the Battery page, correction in the terminal and the address bar, debug logging, remote login, and how a new kernel reaches a phone on `stable` and on `testing`.
+- The manual no longer assumes that every phone is encrypted, and no longer names a switch that public phones don't have.
+
 ## 0.3.11
 
 - Going back after a bad update leaves your files alone on the OnePlus 7T too; the manual said otherwise.
